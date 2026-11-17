@@ -1,5 +1,6 @@
 ---
 import "@ambar/ui/globals.css";
+import ThemeScript from "../../components/theme-script.astro";
 import { devSections } from "../sections.ts";
 
 type Props = {
@@ -19,6 +20,7 @@ const current = Astro.url.pathname.replace(/\/$/, "");
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title} · Ambar design system</title>
+    <ThemeScript />
   </head>
   <body class="min-h-svh">
     <div class="mx-auto grid max-w-7xl gap-10 px-6 py-10 lg:grid-cols-[12rem_1fr]">

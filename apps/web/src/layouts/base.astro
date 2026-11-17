@@ -1,5 +1,6 @@
 ---
 import "@ambar/ui/globals.css";
+import ThemeScript from "../components/theme-script.astro";
 
 type Props = {
   title?: string;
@@ -22,6 +23,7 @@ const {
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <ThemeScript />
   </head>
   <body class="min-h-svh">
     <slot />
