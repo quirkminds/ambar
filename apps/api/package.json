@@ -8,7 +8,10 @@
     "test": "go test -race ./...",
     "typecheck": "test -z \"$(gofmt -l .)\" && go vet ./... && go tool staticcheck ./...",
     "lint:openapi": "go run github.com/daveshanley/vacuum@v0.33.1 lint --details --fail-severity warn --no-banner --no-style openapi.yaml",
-    "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:up": "docker compose -f compose.yaml up -d --wait",
+    "db:down": "docker compose -f compose.yaml down",
+    "db:migrate": "go run . -migrate",
+    "db:reset": "docker compose -f compose.yaml down --volumes && bun run db:up",
+    "db:seed": "docker compose -f compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U ambar_dev -d ambar_dev < seed.sql"
   }
 }

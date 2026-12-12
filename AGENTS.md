@@ -94,7 +94,7 @@ Shared components will run in very different places: the web, a desktop app, a b
 - **One `.env.example` per deployable app** (`apps/api`, `apps/web`, `apps/app`), committed and listing every variable with a one-line comment, as direct as possible. Local values go in `.env.local` next to it (gitignored by `.env.*`). No root `.env`: each app deploys on its own.
 - **Secrets live only in `apps/api`.** Frontend variables are bundled into public JavaScript (`PUBLIC_` for Astro, `VITE_` for Vite), so the frontends only hold URLs. Nothing is duplicated across apps.
 - **Validated in one place, failing at start:** the API in `main.go` (production refuses missing secrets), the landing with the `astro:env` schema in `astro.config.ts` (read via `astro:env/client`), the app with `src/env.ts` (Valibot), parsed by `vite.config.ts` and read via `src/api-url.ts`. A bad value stops dev/build, never the user's browser.
-- The API loads `.env.local` itself (godotenv, never overriding real variables) so `bun run dev:api`, `go run .` and the IDE behave the same; on the VPS the service environment is the only source. When a team or several environments appear, secrets move to a manager (Doppler, Infisical, 1Password), not to more files.
+- The API reads `.env.local` itself. The optional team command `bun run env:pull` adds or updates development credentials in `apps/api/.env.local` and preserves settings outside the pull. The process environment takes precedence. On the VPS the service environment is the only source.
 
 ## Docs
 
