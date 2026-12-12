@@ -156,6 +156,24 @@ function enhanceTables(root: HTMLElement) {
   }
 }
 
+/** Resolve links between Markdown files from their source folder, including the docs index. */
+function enhanceDocLinks(root: HTMLElement) {
+  const source = new URL(`/docs/${root.dataset.docsContent}.md`, location.origin);
+
+  for (const link of root.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+    const href = link.getAttribute("href") ?? "";
+
+    if (!/^(?![/#])[^:?#]+\.md(?:[?#]|$)/i.test(href)) continue;
+    const target = new URL(href, source);
+
+    if (!target.pathname.startsWith("/docs/")) continue;
+    const id = target.pathname.slice("/docs/".length, -3).toLowerCase();
+    const path = id === "readme" ? "/dev/docs" : `/dev/docs/${id}`;
+
+    link.href = path + target.search + target.hash;
+  }
+}
+
 /** On narrow screens the sidebar starts folded, so the page opens on its content. */
 function foldSidebar() {
   const nav = document.querySelector<HTMLDetailsElement>("[data-docs-nav]");
@@ -169,6 +187,7 @@ function foldSidebar() {
 }
 
 if (content) {
+  enhanceDocLinks(content);
   enhanceCodeBlocks(content);
   enhanceValueCells(content);
   enhanceHeadings(content);
