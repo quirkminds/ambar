@@ -16,6 +16,7 @@ bun run dev
 Open the [local site](http://localhost:4321), select **Sign in** and enter any test email and the code `123456`. With the default settings, you can explore the sample library right away.
 
 Follow the [local development guide](docs/how-to/run-locally.md) to run a single service, manage Postgres, test sign-in against the real API or pull team credentials from Bitwarden.
+Once the site is running, open the [local setup guide in the docs viewer](http://localhost:4321/dev/docs/how-to/run-locally) to copy commands and switch themes.
 
 ## Requirements
 
@@ -49,6 +50,8 @@ bun run --filter @ambar/core test
 bun run test:api
 bun run lint:openapi
 ```
+
+CI also scans Git history with gitleaks. Record confirmed false positives in `.gitleaksignore`.
 
 ## Docs
 
