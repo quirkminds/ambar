@@ -8,10 +8,17 @@
     "packages/*"
   ],
   "scripts": {
+    "setup": "bun tools/setup.ts",
+    "env:pull": "bun --no-env-file tools/pull-env.ts",
     "dev": "bun --filter './apps/*' dev",
     "dev:web": "bun --filter @ambar/web dev",
     "dev:app": "bun --filter @ambar/app dev",
     "dev:api": "bun --filter @ambar/api dev",
+    "db:up": "bun run --filter @ambar/api db:up",
+    "db:down": "bun run --filter @ambar/api db:down",
+    "db:migrate": "bun run --filter @ambar/api db:migrate",
+    "db:reset": "bun run --filter @ambar/api db:reset",
+    "db:seed": "bun run --filter @ambar/api db:seed",
     "test:api": "bun --filter @ambar/api test",
     "build": "bun --filter './apps/*' build",
     "typecheck": "bun --filter '*' typecheck",
@@ -22,6 +29,7 @@
   "devDependencies": {
     "@oxlint/plugins": "^1.86.0",
     "oxlint": "^1.86.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.151.3"
   }
 }
