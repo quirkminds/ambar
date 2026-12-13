@@ -34,7 +34,7 @@ const links = [
         stroke-width="1.5"
         stroke-dasharray="1"
         stroke-dashoffset="1"
-        class="trace-on-scroll stroke-leaf"></rect>
+        class="trace-on-scroll stroke-link"></rect>
     </svg>
     <a href="/" class:list={[PILL_BRAND, "inline-flex items-center"]}>
       <Wordmark variant="color" size="header" />
@@ -48,7 +48,9 @@ const links = [
         ))
       }
     </nav>
-    <ThemeMenu client:only="react" />
+    <ThemeMenu client:only="react">
+      <span slot="fallback" aria-hidden="true" class="size-9 shrink-0 rounded-full" />
+    </ThemeMenu>
     <!-- Sign in happens here, in the same flow as onboarding; the iris then hands off to the app. -->
     <FirstMomentDialog client:idle mode="sign-in" continueHref={appUrl} apiUrl={apiUrl} tone="cloud" size="sm" className="rounded-full" />
   </div>

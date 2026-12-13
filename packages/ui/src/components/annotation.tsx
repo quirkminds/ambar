@@ -36,7 +36,7 @@ export function Annotation({ children, mark = "underline", drawn = true, delayMs
   return (
     <span className={cn("relative inline-block whitespace-nowrap", className)}>
       {children}
-      <svg aria-hidden viewBox="0 0 140 12" preserveAspectRatio="none" fill="none" className={cn("pointer-events-none absolute overflow-visible text-leaf", box)}>
+      <svg aria-hidden viewBox="0 0 140 12" preserveAspectRatio="none" fill="none" className={cn("pointer-events-none absolute overflow-visible text-link", box)}>
         <defs>
           {/* A little turbulence makes the stroke read as drawn by hand, not by a ruler. */}
           <filter id={filterId} x="-10%" y="-100%" width="120%" height="300%">

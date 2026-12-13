@@ -42,7 +42,7 @@ export function groupedDocs(docs: EngineeringDoc[]) {
   }
 
   return [...groups.entries()]
-    .sort(([left], [right]) => {
+    .toSorted(([left], [right]) => {
       const leftOrder = groupOrder.indexOf(left);
       const rightOrder = groupOrder.indexOf(right);
 
@@ -51,7 +51,7 @@ export function groupedDocs(docs: EngineeringDoc[]) {
     .map(([id, entries]) => ({
       id,
       label: docGroupLabel(id),
-      entries: entries.sort((left, right) => docTitle(left).localeCompare(docTitle(right))),
+      entries: entries.toSorted((left, right) => docTitle(left).localeCompare(docTitle(right))),
     }));
 }
 

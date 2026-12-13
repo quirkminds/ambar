@@ -1,6 +1,7 @@
 // A continuous masonry, newest first, so mixed proportions can fill the gaps.
 // Container queries keep the same screen usable in an extension, a phone and a desktop window.
 import type { Moment } from "@ambar/core";
+import { useMemo } from "react";
 
 import { MomentCard } from "./moment-card.tsx";
 import { MomentGrid } from "./moment-grid.tsx";
@@ -16,7 +17,10 @@ type TimelineProps = {
 };
 
 export function Timeline({ moments, onOpen, columns = 4, shownIds }: TimelineProps) {
-  const newestFirst = moments.toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const newestFirst = useMemo(
+    () => moments.toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+    [moments],
+  );
 
   return (
     <MomentGrid columns={columns} label="Moments, newest first">

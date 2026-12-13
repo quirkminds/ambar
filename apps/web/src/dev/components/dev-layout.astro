@@ -1,5 +1,6 @@
 ---
 import "@ambar/ui/globals.css";
+import { ThemeMenu } from "@ambar/ui/components/theme-menu";
 import ThemeScript from "../../components/theme-script.astro";
 import { devSections } from "../sections.ts";
 
@@ -23,21 +24,26 @@ const current = Astro.url.pathname.replace(/\/$/, "");
     <ThemeScript />
   </head>
   <body class="min-h-svh">
-    <div class="mx-auto grid max-w-7xl gap-10 px-6 py-10 lg:grid-cols-[12rem_1fr]">
-      <aside class="flex flex-col gap-6 lg:sticky lg:top-10 lg:self-start">
-        <a href="/dev" class="font-heading text-xl font-bold tracking-tight text-foreground">
-          Ambar
-          <span class="block font-sans text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Design system
-          </span>
-        </a>
-        <nav class="flex flex-col gap-1 text-sm">
+    <div class="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-[12rem_1fr] lg:gap-10 lg:py-10">
+      <aside class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-10 lg:gap-6 lg:self-start">
+        <div class="flex items-start justify-between gap-2">
+          <a href="/dev" class="font-heading text-xl font-bold tracking-tight text-foreground">
+            Ambar
+            <span class="block font-sans text-xs font-medium tracking-widest text-muted-foreground uppercase">
+              Design system
+            </span>
+          </a>
+          <ThemeMenu client:only="react">
+            <span slot="fallback" aria-hidden="true" class="size-9 shrink-0 rounded-full" />
+          </ThemeMenu>
+        </div>
+        <nav aria-label="Design system sections" class="flex gap-1 overflow-x-auto pb-1 text-sm lg:flex-col lg:overflow-visible lg:pb-0">
           {
             devSections.map((section) => (
               <a
                 href={`/dev/${section.slug}`}
                 aria-current={current === `/dev/${section.slug}` ? "page" : undefined}
-                class="rounded-lg px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                class="shrink-0 rounded-lg px-3 py-2 whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
               >
                 {section.title}
               </a>

@@ -218,7 +218,7 @@ export function KeepFlow({ file: droppedFile = null, apiUrl, onDone, authReturn,
         <Title ref={titleRef} tabIndex={-1} className="text-3xl tracking-tight text-balance outline-hidden sm:text-4xl">
           {copy.title}
         </Title>
-        <p className="text-pretty text-muted-foreground">{copy.lead}</p>
+        <p className="wrap-anywhere text-pretty text-muted-foreground">{copy.lead}</p>
       </motion.div>
 
       {file !== null && <MomentCard file={file} status={status} progress={step.name === "keeping" ? step.progress : 0} />}
@@ -258,7 +258,7 @@ export function KeepFlow({ file: droppedFile = null, apiUrl, onDone, authReturn,
         {clients.mock && step.name === "code" && (
           <p className="rounded-xl border border-dashed p-3 text-sm text-muted-foreground">
             Demo mode, no emails are sent. Use code <span className="font-medium text-foreground tabular-nums">{MOCK_CODE}</span>, or{" "}
-            <a href={`?verify=${mockLinkToken(email)}`} className="font-medium text-link underline underline-offset-4">
+            <a href={`?verify=${mockLinkToken(email)}`} className="rounded-sm font-medium text-link underline underline-offset-4 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring">
               open the email link
             </a>
             .

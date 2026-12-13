@@ -41,7 +41,7 @@ export function PlatformCards({ platforms }: PlatformCardsProps) {
         return (
           <motion.li
             key={name}
-            className="flex flex-col overflow-hidden rounded-3xl border bg-card shadow-[0_1px_2px_rgb(20_20_20/0.05),0_8px_24px_rgb(20_20_20/0.06)]"
+            className="flex flex-col overflow-hidden rounded-3xl border bg-card shadow-[0_1px_2px_rgb(20_20_20/0.05),0_8px_24px_rgb(20_20_20/0.06)] dark:shadow-[0_8px_24px_rgb(0_0_0/0.35)]"
             initial={reduceMotion ? false : { opacity: 0, transform: "translateY(12px)" }}
             whileInView={{ opacity: 1, transform: "translateY(0px)" }}
             viewport={{ once: true, margin: "-40px" }}

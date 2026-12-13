@@ -19,7 +19,7 @@ export function BrowserMockup({
     <div
       data-slot="browser-mockup"
       className={cn(
-        "@container w-full min-w-0 overflow-hidden rounded-[3%/4%] border border-ink/15 bg-cloud font-sans text-ink shadow-[0_24px_70px_-30px_var(--color-ink)]",
+        "@container w-full min-w-0 overflow-hidden rounded-[3%/4%] border border-ink/15 bg-cloud font-sans text-ink shadow-[0_24px_70px_-30px_var(--color-ink)] dark:border-cloud/15 dark:shadow-[0_24px_70px_-20px_rgb(0_0_0/0.7)]",
         className,
       )}
     >

@@ -36,14 +36,14 @@ export function CollectionScreen({ collectionId, onOpenMoment, onBack }: Collect
           <header className="flex flex-col">
             <span aria-hidden className={cn("h-5 w-28 rounded-t-xl", COLLECTION_TONE[collection.tone])} />
             <div className={cn("flex items-end justify-between gap-4 rounded-3xl rounded-tl-none px-6 py-8", COLLECTION_TONE[collection.tone])}>
-              <h1 className="text-4xl tracking-tight">{collection.name}</h1>
-              <p className="text-sm">
+              <h1 className="min-w-0 text-4xl tracking-tight wrap-anywhere">{collection.name}</h1>
+              <p className="shrink-0 text-sm">
                 {inside.length} {inside.length === 1 ? "moment" : "moments"}
               </p>
             </div>
           </header>
           {inside.length === 0 ? (
-            <p className="text-muted-foreground">Nothing here yet. Open a moment and add it to {collection.name}.</p>
+            <p className="wrap-anywhere text-muted-foreground">Nothing here yet. Open a moment and add it to {collection.name}.</p>
           ) : (
             <Timeline moments={inside} onOpen={onOpenMoment} />
           )}

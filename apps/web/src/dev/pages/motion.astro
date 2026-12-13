@@ -52,11 +52,11 @@ const shutter = [
     </ol>
   </Specimen>
   <Specimen title="Amber · local pressure" description="Press and drag with a pointer; Space and Enter press in the center. Local pressure builds over 120 ms; release settles over 600 ms from the last position. Vertical touch scrolling is preserved. A static poster is used when motion or WebGL is unavailable.">
-    <div data-amber-preview class="flex flex-col gap-6 rounded-2xl border bg-cloud p-8 text-ink">
+    <div data-amber-preview class="light flex flex-col gap-6 rounded-2xl border bg-background p-8 text-foreground">
       <p class="text-sm font-medium">Cloud · small leaf</p>
-      <AmberSpecimen size="sprout" />
+      <AmberSpecimen size="sprout" surface="cloud" />
     </div>
-    <div data-amber-preview class="dark flex flex-col gap-6 rounded-2xl bg-ink p-8 text-cloud">
+    <div data-amber-preview class="dark flex flex-col gap-6 rounded-2xl border bg-background p-8 text-foreground">
       <p class="text-sm font-medium">Ink · full leaf</p>
       <AmberSpecimen size="leaf" surface="ink" />
     </div>

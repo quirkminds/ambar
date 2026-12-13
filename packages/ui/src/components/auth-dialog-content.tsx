@@ -3,6 +3,7 @@
 import type { AuthReturn } from "@ambar/core";
 import { Dialog } from "@base-ui/react/dialog";
 
+import { withThemeParam } from "../lib/theme.ts";
 import { AuthFlow, type AuthMode } from "./auth-flow.tsx";
 import { withIrisEntry } from "./iris.tsx";
 
@@ -26,11 +27,11 @@ export default function AuthDialogContent({ continueHref, backdropSrc, apiUrl, a
       returnTo={`${window.location.origin}/`}
       // A moment waits on this origin, so the provider brings people back here to keep it; without one they
       // go straight to the app, whose closed iris greets them (?entry=iris).
-      providerReturnTo={(hasMoment) => (hasMoment ? `${window.location.origin}/` : withIrisEntry(new URL("/login", continueHref).toString()))}
+      providerReturnTo={(hasMoment) => (hasMoment ? `${window.location.origin}/` : withThemeParam(withIrisEntry(new URL("/login", continueHref).toString())))}
       backdropSrc={backdropSrc}
       Title={Dialog.Title}
       Description={Dialog.Description}
-      onExit={() => window.location.assign(withIrisEntry(continueHref))}
+      onExit={() => window.location.assign(withThemeParam(withIrisEntry(continueHref)))}
     />
   );
 }

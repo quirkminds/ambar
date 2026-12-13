@@ -91,7 +91,7 @@ export function MomentMenu({ moment, container }: { moment: Moment; container: M
             </MenuItem>
           )}
           <MenuSeparator />
-          <MenuItem onClick={actions.trash} className="text-destructive">
+          <MenuItem onClick={actions.trash} className="text-destructive-text">
             <TrashIcon weight="bold" aria-hidden />
             Move to Trash
           </MenuItem>

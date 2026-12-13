@@ -38,7 +38,7 @@ export function MomentCard({ moment, onOpen, size = "default", className }: Mome
       ref={card}
       data-slot="moment-card"
       data-kind={moment.kind}
-      className={cn("relative min-w-0 rounded-2xl border border-border/60 bg-card p-1 shadow-[0_1px_2px_rgb(20_20_20/0.03)]", className)}
+      className={cn("relative min-w-0 rounded-2xl border border-border/60 bg-card p-1 shadow-[0_1px_2px_rgb(20_20_20/0.03)] dark:border-border/80 dark:shadow-[0_1px_3px_rgb(0_0_0/0.35)]", className)}
     >
       <button
         type="button"

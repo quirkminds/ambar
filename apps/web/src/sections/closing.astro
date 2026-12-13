@@ -41,14 +41,21 @@ const groups: FooterGroup[] = [
 ];
 ---
 
-<section aria-labelledby={showCallToAction ? "closing-title" : undefined} class="flex flex-col gap-8 rounded-3xl bg-ink p-8 text-cloud dark:bg-card sm:p-12">
+<section aria-labelledby={showCallToAction ? "closing-title" : undefined} class="flex flex-col gap-8 rounded-3xl bg-ink p-8 text-cloud dark:border dark:border-border dark:bg-card sm:p-12">
   {
     showCallToAction && (
       <div class="flex flex-col items-start gap-6">
         <h2 id="closing-title" class="max-w-xl text-3xl tracking-tight text-balance sm:text-4xl">
           Keep your first moment today.
         </h2>
-        <FirstMomentDialog client:idle continueHref={appUrl} backdropSrc={onboardingBackdrop} apiUrl={apiUrl} tone="cloud" />
+        <FirstMomentDialog
+          client:idle
+          continueHref={appUrl}
+          backdropSrc={onboardingBackdrop}
+          apiUrl={apiUrl}
+          tone="cloud"
+          className="dark:bg-cloud dark:text-ink dark:shadow-(shadow:--tactile-raised-light) dark:hover:brightness-95"
+        />
       </div>
     )
   }

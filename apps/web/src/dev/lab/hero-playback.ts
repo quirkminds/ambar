@@ -139,16 +139,30 @@ export function supportsHeroShader() {
 export function decodeHeroImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
+    const listeners = new AbortController();
 
-    image.onload = () => {
-      if ("decode" in image) {
-        image.decode().then(() => resolve(image), reject);
-      } else {
-        resolve(image);
-      }
-    };
+    image.addEventListener(
+      "load",
+      () => {
+        listeners.abort();
 
-    image.onerror = () => reject(new Error("The hero image could not load."));
+        if ("decode" in image) {
+          image.decode().then(() => resolve(image), reject);
+        } else {
+          resolve(image);
+        }
+      },
+      { once: true, signal: listeners.signal },
+    );
+
+    image.addEventListener(
+      "error",
+      () => {
+        listeners.abort();
+        reject(new Error("The hero image could not load."));
+      },
+      { once: true, signal: listeners.signal },
+    );
     image.src = src;
   });
 }

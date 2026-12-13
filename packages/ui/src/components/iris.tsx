@@ -78,7 +78,9 @@ function radiusFrom(x: number, y: number) {
 }
 
 
-export function Iris({ state, origin, mark: content = <Mark className="size-full" />, onDone }: IrisProps) {
+const DEFAULT_MARK = <Mark className="size-full" />;
+
+export function Iris({ state, origin, mark: content = DEFAULT_MARK, onDone }: IrisProps) {
   const hole = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion() === true;
@@ -167,7 +169,7 @@ export function Iris({ state, origin, mark: content = <Mark className="size-full
       <div
         ref={hole}
         className={cn(
-          "absolute inset-0 bg-ink [--iris-x:50%] [--iris-y:50%] [mask-image:radial-gradient(circle_at_var(--iris-x)_var(--iris-y),transparent_var(--iris),black_calc(var(--iris)_+_1px))]",
+          "absolute inset-0 bg-ink [--iris-x:50%] [--iris-y:50%] [mask-image:radial-gradient(circle_at_var(--iris-x)_var(--iris-y),transparent_var(--iris),black_calc(var(--iris)_+_1px))] dark:bg-[#080808]",
           // Starting radius: wide open before closing, shut before opening.
           closing ? "[--iris:150vmax]" : "[--iris:-2px]",
         )}

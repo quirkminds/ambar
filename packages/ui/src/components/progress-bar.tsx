@@ -39,10 +39,10 @@ export function ProgressBar({ value, label, pendingLabel = "Starting", completeL
       <div aria-hidden className={cn("relative overflow-hidden rounded-full", WELL, size === "sm" ? "h-1.5" : "h-2")}>
         {percent === null ? (
           // Still: a half fill, quiet, instead of the crawl.
-          <span className="absolute inset-y-0 left-0 w-[35%] animate-crawl rounded-full bg-leaf motion-reduce:w-1/2 motion-reduce:animate-none motion-reduce:opacity-40" />
+          <span className="absolute inset-y-0 left-0 w-[35%] animate-crawl rounded-full bg-link motion-reduce:w-1/2 motion-reduce:animate-none motion-reduce:opacity-60" />
         ) : (
           <span
-            className="absolute inset-0 origin-left rounded-full bg-leaf shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-[scale] duration-300 ease-settle motion-reduce:transition-none"
+            className="absolute inset-0 origin-left rounded-full bg-link shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-[scale] duration-300 ease-settle motion-reduce:transition-none"
             style={{ scale: `${percent / 100} 1` }}
           />
         )}

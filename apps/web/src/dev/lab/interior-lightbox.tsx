@@ -67,7 +67,7 @@ const NEAR_HOME = 1.02;
 const SNAP_HOME = 1.05;
 
 const CHROME_BUTTON =
-  "grid size-8 place-items-center rounded-lg border bg-card text-card-foreground shadow-sm outline-none transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "grid size-8 place-items-center rounded-lg border border-cloud/20 bg-card text-card-foreground shadow-sm outline-none transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-leaf-light";
 
 type Spring = {
   type: "spring";
@@ -672,7 +672,7 @@ function Stage({
         aria-labelledby={titleId}
         aria-describedby={hintId}
         style={{ touchAction: "none", WebkitTouchCallout: "none" }}
-        className={`absolute inset-0 overflow-hidden outline-none select-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-leaf)] ${
+        className={`absolute inset-0 overflow-hidden outline-none select-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-leaf-light)] ${
           zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
         }`}
         {...bind}

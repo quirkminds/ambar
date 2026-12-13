@@ -3,6 +3,7 @@ export type AmberRenderer = {
   press: (x: number, y: number) => void;
   move: (x: number, y: number) => void;
   release: () => void;
+  setBackground: (background: readonly number[]) => void;
   resize: () => void;
   suspend: (paused: boolean) => void;
   dispose: () => void;
@@ -77,7 +78,10 @@ void main() {
   float shadow = .045 * (surface(shadowPoint + vec2(.035, 0.)).a + surface(shadowPoint - vec2(.035, 0.)).a
                       + surface(shadowPoint + vec2(0., .035)).a + surface(shadowPoint - vec2(0., .035)).a);
   if (mask < .001) {
-    gl_FragColor = vec4(vec3(.22, .12, .035), shadow);
+    float isLight = step(.5, background.r);
+    vec3 shadowRgb = mix(vec3(0.), vec3(.22, .12, .035), isLight);
+    float shadowAlpha = mix(min(1., shadow * 2.2), shadow, isLight);
+    gl_FragColor = vec4(shadowRgb, shadowAlpha);
     return;
   }
   float h = height(p);
@@ -127,11 +131,10 @@ function loadSurfaceImage(url: string, signal?: AbortSignal): Promise<HTMLImageE
 
   return new Promise((resolve) => {
     const image = new Image();
-    const abort = () => finish(null);
+    const listeners = new AbortController();
 
     const finish = (result: HTMLImageElement | null) => {
-      image.onload = null;
-      image.onerror = null;
+      listeners.abort();
       signal?.removeEventListener("abort", abort);
 
       if (!result) image.removeAttribute("src");
@@ -139,9 +142,11 @@ function loadSurfaceImage(url: string, signal?: AbortSignal): Promise<HTMLImageE
       resolve(result);
     };
 
+    const abort = () => finish(null);
+
     image.crossOrigin = "anonymous";
-    image.onload = () => finish(image);
-    image.onerror = () => finish(null);
+    image.addEventListener("load", () => finish(image), { once: true, signal: listeners.signal });
+    image.addEventListener("error", () => finish(null), { once: true, signal: listeners.signal });
     signal?.addEventListener("abort", abort, { once: true });
     image.src = url;
   });
@@ -172,6 +177,8 @@ export async function createAmberRenderer(canvas: HTMLCanvasElement, options: Op
   let lastFrame = 0;
   let notified = false;
   let dentLocation: WebGLUniformLocation | null = null;
+  let backgroundLocation: WebGLUniformLocation | null = null;
+  let backgroundValue: readonly number[] = options.background;
   let current = -1;
   let next = 0;
   const dents = [{ x: 0, y: 0, start: -1000, end: -1000 }, { x: 0, y: 0, start: -1000, end: -1000 }];
@@ -239,7 +246,8 @@ export async function createAmberRenderer(canvas: HTMLCanvasElement, options: Op
       gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
       gl.uniform3fv(gl.getUniformLocation(program, "leafColor"), options.leaf);
       gl.uniform3fv(gl.getUniformLocation(program, "resinColor"), options.resin);
-      gl.uniform3fv(gl.getUniformLocation(program, "background"), options.background);
+      backgroundLocation = gl.getUniformLocation(program, "background");
+      gl.uniform3fv(backgroundLocation, backgroundValue);
       gl.uniform1f(gl.getUniformLocation(program, "small"), Number(options.small));
       dentLocation = gl.getUniformLocation(program, "dents[0]");
 
@@ -322,6 +330,8 @@ export async function createAmberRenderer(canvas: HTMLCanvasElement, options: Op
     buffer = null;
     texture = null;
     shaders = [];
+    dentLocation = null;
+    backgroundLocation = null;
     options.onLost();
   }, { signal: events.signal });
   canvas.addEventListener("webglcontextrestored", () => {
@@ -379,6 +389,16 @@ export async function createAmberRenderer(canvas: HTMLCanvasElement, options: Op
       dents[current]!.end = performance.now();
       current = -1;
       schedule();
+    },
+    setBackground(background) {
+      backgroundValue = background;
+
+      if (disposed || lost || !program || !backgroundLocation) return;
+
+      gl.useProgram(program);
+      gl.uniform3fv(backgroundLocation, backgroundValue);
+
+      if (!paused) draw(performance.now());
     },
     resize,
     suspend(value) {

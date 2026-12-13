@@ -157,10 +157,15 @@ export function createMockLibrary(): LibraryClient<File> {
     ["m-nails", daysAgo(27)],
   ]);
 
-  let moments: Moment[] = SEEDS.map(seedToMoment).map((moment) => {
+  let moments: Moment[] = SEEDS.map((seed) => {
+    const moment = seedToMoment(seed);
     const deletedAt = trashed.get(moment.id);
 
-    return deletedAt === undefined ? moment : { ...moment, deletedAt };
+    if (deletedAt !== undefined) {
+      moment.deletedAt = deletedAt;
+    }
+
+    return moment;
   });
 
   let collections = [...COLLECTIONS];

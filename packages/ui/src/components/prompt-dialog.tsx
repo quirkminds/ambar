@@ -48,8 +48,8 @@ export function PromptDialog({ open, onOpenChange, title, label, placeholder, ty
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-60 bg-ink/40 transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-60 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-background p-6 text-foreground transition-[opacity,scale] duration-200 ease-out-soft motion-reduce:transition-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+        <Dialog.Backdrop className="fixed inset-0 z-60 bg-ink/40 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/70" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-60 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border/80 bg-popover p-6 text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.2)] transition-[opacity,scale] duration-200 ease-out-soft motion-reduce:transition-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:border-foreground/12 dark:shadow-[0_24px_64px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.06)]">
           <Dialog.Title className="mb-4 text-xl tracking-tight">{title}</Dialog.Title>
           <form noValidate onSubmit={submit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -65,7 +65,7 @@ export function PromptDialog({ open, onOpenChange, title, label, placeholder, ty
                 aria-describedby={error === "" ? undefined : errorId}
                 className="h-11"
               />
-              <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive">
+              <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive-text">
                 {error}
               </p>
             </div>

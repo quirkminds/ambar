@@ -1,4 +1,5 @@
 import { Button, buttonVariants } from "@ambar/ui/components/button";
+import { withThemeParam } from "@ambar/ui/lib/theme";
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 
@@ -17,7 +18,7 @@ export function RequireSession() {
   // public site, replacing this page so Back doesn't return here.
   useEffect(() => {
     if (signedOut) {
-      window.location.replace(siteUrl);
+      window.location.replace(withThemeParam(siteUrl));
     }
   }, [signedOut]);
 
@@ -47,7 +48,7 @@ function Unreachable({ onRetry }: { onRetry: () => Promise<void> }) {
         <Button tone="ink" loading={retrying} onClick={retry}>
           Try again
         </Button>
-        <a href={siteUrl} className={buttonVariants({ tone: "cloud" })}>
+        <a href={withThemeParam(siteUrl)} className={buttonVariants({ tone: "cloud" })}>
           Go to the site
         </a>
       </div>

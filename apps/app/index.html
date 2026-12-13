@@ -7,19 +7,60 @@
     <!-- Sign-in links land on /login?verify=<token>; never send the URL on to anyone. -->
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Ambar</title>
     <script>
-      // Apply the saved theme before the first paint. Storage can be unavailable in private contexts.
-      try {
-        const preference = localStorage.getItem("ambar.theme");
+      // Apply the saved or handed-off theme before the first paint. Storage can be unavailable in private contexts.
+      (() => {
+        const KEY = "ambar.theme";
+        const parse = (v) => (v === "light" || v === "dark" || v === "system" ? v : null);
+        let preference = null;
+
+        try {
+          const url = new URL(location.href);
+          const fromUrl = parse(url.searchParams.get("theme"));
+
+          if (fromUrl !== null) {
+            preference = fromUrl;
+            url.searchParams.delete("theme");
+            history.replaceState(null, "", url);
+
+            try {
+              localStorage.setItem(KEY, fromUrl);
+            } catch {}
+
+            try {
+              const host = location.hostname;
+              const domain = host === "ambar.page" || host.endsWith(".ambar.page") ? "; Domain=.ambar.page; Secure" : "";
+              document.cookie = `${KEY}=${fromUrl}; Path=/; Max-Age=31536000; SameSite=Lax${domain}`;
+            } catch {}
+          }
+        } catch {}
+
+        if (preference === null) {
+          try {
+            for (const part of document.cookie.split(";")) {
+              const [name, ...rest] = part.trim().split("=");
+              if (name === KEY) {
+                preference = parse(decodeURIComponent(rest.join("=")));
+                break;
+              }
+            }
+          } catch {}
+        }
+
+        if (preference === null) {
+          try {
+            preference = parse(localStorage.getItem(KEY));
+          } catch {}
+        }
+
         const dark = preference === "dark" || (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
-      } catch {
-        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.classList.toggle("dark", dark);
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
-      }
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#141414" : "#ffffff");
+      })();
 
       // Arriving from the landing's iris (?entry=iris, IRIS_ENTRY in @ambar/ui/components/iris): paint it closed
       // before any JS bundle or CSS loads,
@@ -33,11 +74,15 @@
     </script>
     <style>
       /* Critical, pre-Tailwind: the stylesheet arrives after first paint. Matches Iris's closed frame. */
+      html { background: #ffffff; color: #141414; }
+      html.dark { background: #141414; color: #ffffff; }
       #iris-cover { display: none; }
       html[data-entry="iris"], html[data-entry="iris"] body { background: #141414; }
+      html.dark[data-entry="iris"], html.dark[data-entry="iris"] body { background: #080808; }
       html[data-entry="iris"] #iris-cover {
         display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; background: #141414;
       }
+      html.dark[data-entry="iris"] #iris-cover { background: #080808; }
       #iris-cover svg { width: 6rem; height: 6rem; }
     </style>
   </head>

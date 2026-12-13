@@ -74,7 +74,7 @@ export function EmailStep({ defaultEmail, initialError = "", onSubmit }: EmailSt
           placeholder="you@example.com"
           className="h-12 text-base"
         />
-        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive">
+        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive-text">
           {message}
         </p>
       </div>

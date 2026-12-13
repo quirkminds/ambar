@@ -123,45 +123,69 @@ export function LibraryProvider({ client, keeper, children }: LibraryProviderPro
     [client, restore, toast],
   );
 
+  const ask = useCallback((query: string) => client.ask(query), [client]);
+
+  const renameMoment = useCallback(
+    async (momentId: string, title: string) => {
+      const updated = await client.renameMoment(momentId, title);
+
+      setMoments((current) => current?.map((item) => (item.id === updated.id ? updated : item)) ?? [updated]);
+    },
+    [client],
+  );
+
+  const setCanvas = useCallback(
+    async (moment: Moment, included: boolean) => {
+      const updated = await client.setCanvas(moment.id, included);
+
+      setMoments((current) => current?.map((item) => (item.id === updated.id ? updated : item)) ?? [updated]);
+      toast.add({ title: included ? "Added to Canvas" : "Removed from Canvas", description: momentLabel(updated) });
+    },
+    [client, toast],
+  );
+
+  const createCollection = useCallback(
+    async (name: string) => {
+      const collection = await client.createCollection(name);
+
+      setCollectionsList((current) => [...current, collection]);
+
+      return collection;
+    },
+    [client],
+  );
+
+  const purge = useCallback(
+    async (momentId: string) => {
+      await client.purgeMoment(momentId);
+      setTrash((current) => current?.filter((item) => item.id !== momentId) ?? null);
+    },
+    [client],
+  );
+
+  const emptyTrash = useCallback(async () => {
+    await client.emptyTrash();
+    setTrash([]);
+  }, [client]);
+
   const value = useMemo<Library>(
     () => ({
       keeper,
       moments,
       trash,
       collections,
-      ask: (query) => client.ask(query),
+      ask,
       keep,
       setCollections,
-      async renameMoment(momentId, title) {
-        const updated = await client.renameMoment(momentId, title);
-
-        setMoments((current) => current?.map((item) => (item.id === updated.id ? updated : item)) ?? [updated]);
-      },
-      async setCanvas(moment, included) {
-        const updated = await client.setCanvas(moment.id, included);
-
-        setMoments((current) => current?.map((item) => (item.id === updated.id ? updated : item)) ?? [updated]);
-        toast.add({ title: included ? "Added to Canvas" : "Removed from Canvas", description: momentLabel(updated) });
-      },
-      async createCollection(name) {
-        const collection = await client.createCollection(name);
-
-        setCollectionsList((current) => [...current, collection]);
-
-        return collection;
-      },
+      renameMoment,
+      setCanvas,
+      createCollection,
       moveToTrash,
       restore,
-      async purge(momentId) {
-        await client.purgeMoment(momentId);
-        setTrash((current) => current?.filter((item) => item.id !== momentId) ?? null);
-      },
-      async emptyTrash() {
-        await client.emptyTrash();
-        setTrash([]);
-      },
+      purge,
+      emptyTrash,
     }),
-    [client, collections, keep, keeper, moments, moveToTrash, restore, setCollections, toast, trash],
+    [ask, collections, createCollection, emptyTrash, keep, keeper, moments, moveToTrash, purge, renameMoment, restore, setCanvas, setCollections, trash],
   );
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;

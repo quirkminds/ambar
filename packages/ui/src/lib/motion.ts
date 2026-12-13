@@ -14,4 +14,7 @@ export const EASE = {
 // Darkroom "develop": from overexposed white, flat and soft to full contrast and sharp.
 export const DEVELOP_FROM = "brightness(2.2) contrast(0.25) saturate(0) blur(8px)";
 
+// Darkroom "develop" on dark surfaces: emerging from shadow instead of flashing white.
+export const DEVELOP_FROM_DARK = "brightness(0.35) contrast(0.4) saturate(0) blur(8px)";
+
 export const DEVELOP_TO = "brightness(1) contrast(1) saturate(1) blur(0px)";

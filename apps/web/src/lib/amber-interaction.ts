@@ -2,6 +2,22 @@ import type { AmberRenderer } from "@ambar/ui/lib/amber-renderer";
 
 type Connection = EventTarget & { saveData?: boolean };
 
+const COLOR_FILLS = { leaf: "bg-leaf", resin: "bg-resin", cloud: "bg-cloud", ink: "bg-ink", card: "bg-card" } as const;
+
+let colorContext: CanvasRenderingContext2D | null = null;
+
+function getColorContext() {
+  if (colorContext !== null) return colorContext;
+
+  const sample = document.createElement("canvas");
+
+  sample.width = 1;
+  sample.height = 1;
+  colorContext = sample.getContext("2d", { willReadFrequently: true });
+
+  return colorContext;
+}
+
 /** Enhances the server-rendered poster only when motion and GPU access are available. */
 export function attachAmberInteraction(root: HTMLElement) {
   const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
@@ -11,7 +27,7 @@ export function attachAmberInteraction(root: HTMLElement) {
   const cleanups = Array.from(root.querySelectorAll<HTMLElement>("[data-amber-specimen]"), (specimen) => {
     const control = specimen.querySelector<HTMLButtonElement>("[data-amber-control]");
     const drop = specimen.querySelector<HTMLElement>("[data-amber-drop]");
-    const poster = specimen.querySelector<HTMLElement>("[data-amber-poster]");
+    const posters = Array.from(specimen.querySelectorAll<HTMLElement>("[data-amber-poster]"));
 
     if (!control || !drop) return () => {};
 
@@ -29,10 +45,17 @@ export function attachAmberInteraction(root: HTMLElement) {
 
     const allowed = () => !preference?.matches && !connection?.saveData;
 
+    const setPostersHidden = (hidden: boolean) => {
+      for (const poster of posters) {
+        if (hidden) poster.style.visibility = "hidden";
+        else poster.style.removeProperty("visibility");
+      }
+    };
+
     const showPoster = () => {
       ready = false;
       control.hidden = true;
-      poster?.style.removeProperty("visibility");
+      setPostersHidden(false);
 
       if (canvas) canvas.hidden = true;
     };
@@ -51,26 +74,35 @@ export function attachAmberInteraction(root: HTMLElement) {
       renderer?.suspend(!visible || document.hidden);
     };
 
-    const color = (name: "leaf" | "resin" | "cloud" | "ink") => {
-      // Resolve CSS colors through Canvas 2D, including color-mix/oklch tokens.
+    const color = (name: keyof typeof COLOR_FILLS): [number, number, number] => {
+      // Resolve CSS colors through a shared 1x1 Canvas 2D, including color-mix/oklch tokens.
       const probe = document.createElement("span");
 
-      // Literal utilities keep these tokens in Tailwind’s production output.
-      const fills = { leaf: "bg-leaf", resin: "bg-resin", cloud: "bg-cloud", ink: "bg-ink" };
-
-      probe.className = fills[name];
+      probe.className = COLOR_FILLS[name];
       specimen.append(probe);
       const resolved = getComputedStyle(probe).backgroundColor;
 
       probe.remove();
-      const context = document.createElement("canvas").getContext("2d");
+      const context = getColorContext();
 
       if (!context) throw new Error("Color conversion unavailable");
 
+      context.clearRect(0, 0, 1, 1);
       context.fillStyle = resolved;
       context.fillRect(0, 0, 1, 1);
+      const { data } = context.getImageData(0, 0, 1, 1);
 
-      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3).map((channel) => channel / 255);
+      return [(data[0] ?? 0) / 255, (data[1] ?? 0) / 255, (data[2] ?? 0) / 255];
+    };
+
+    const resolveBackground = () => {
+      const surface = specimen.dataset.amberSurface;
+
+      if (surface === "ink") return color("ink");
+
+      if (surface === "cloud") return color("cloud");
+
+      return color(document.documentElement.classList.contains("dark") ? "card" : "cloud");
     };
 
     const updatePreference = async () => {
@@ -104,7 +136,7 @@ export function attachAmberInteraction(root: HTMLElement) {
 
         const candidate = await createAmberRenderer(pendingCanvas, {
           leaf: color("leaf"), resin: color("resin"),
-          background: color(specimen.dataset.amberSurface === "ink" ? "ink" : "cloud"),
+          background: resolveBackground(),
           small: specimen.dataset.amberSize === "sprout",
           surfaceMapUrl: specimen.dataset.amberMap ?? "",
           signal: request.signal,
@@ -113,8 +145,7 @@ export function attachAmberInteraction(root: HTMLElement) {
 
             ready = true;
             pendingCanvas.hidden = false;
-
-            if (poster) poster.style.visibility = "hidden";
+            setPostersHidden(true);
             control.hidden = false;
           },
           onLost: () => {
@@ -228,8 +259,14 @@ export function attachAmberInteraction(root: HTMLElement) {
 
     const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(() => renderer?.resize()) : null;
 
+    const themeObserver =
+      specimen.dataset.amberSurface !== "cloud" && specimen.dataset.amberSurface !== "ink" && "MutationObserver" in window
+        ? new MutationObserver(() => renderer?.setBackground(resolveBackground()))
+        : null;
+
     observer?.observe(specimen);
     resizeObserver?.observe(specimen);
+    themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     void updatePreference();
 
     return () => {
@@ -238,6 +275,7 @@ export function attachAmberInteraction(root: HTMLElement) {
       events.abort();
       observer?.disconnect();
       resizeObserver?.disconnect();
+      themeObserver?.disconnect();
       release();
       loading?.abort();
       loading = null;

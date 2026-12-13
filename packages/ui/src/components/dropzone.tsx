@@ -100,8 +100,8 @@ export function Dropzone({ onFileAccepted, className }: DropzoneProps) {
           "flex flex-col items-center justify-center gap-4 rounded-3xl px-6 py-10 text-center",
           "transition-[box-shadow,background-color] duration-200 motion-reduce:transition-none",
           WELL,
-          isDragActive && !isDragReject && "bg-leaf/10 ring-2 ring-leaf",
-          isDragReject && "ring-2 ring-destructive",
+          isDragActive && !isDragReject && "bg-ring/10 ring-2 ring-ring",
+          isDragReject && "ring-2 ring-destructive-text",
         )}
       >
         <input {...getInputProps()} />
@@ -114,7 +114,7 @@ export function Dropzone({ onFileAccepted, className }: DropzoneProps) {
           Choose a file
         </Button>
       </div>
-      <p aria-live="polite" className="min-h-5 text-sm font-medium text-destructive">
+      <p aria-live="polite" className="min-h-5 text-sm font-medium text-destructive-text">
         {error}
       </p>
     </div>

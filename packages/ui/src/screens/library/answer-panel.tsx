@@ -63,7 +63,7 @@ type AnswerPanelProps = {
 
 export function AnswerPanel({ answer, simulated, onOpen, onDismiss }: AnswerPanelProps) {
   return (
-    <section aria-label="Ambar's answer" aria-busy={answer.status === "thinking"} className="@container flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-[0_1px_2px_rgb(20_20_20/0.05),0_12px_32px_rgb(20_20_20/0.06)]">
+    <section aria-label="Ambar's answer" aria-busy={answer.status === "thinking"} className="@container flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-[0_1px_2px_rgb(20_20_20/0.05),0_12px_32px_rgb(20_20_20/0.06)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.35),0_12px_32px_rgb(0_0_0/0.45)]">
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-sm text-muted-foreground">

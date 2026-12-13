@@ -33,11 +33,13 @@ export function SettingsRoute() {
       toast.add({ title: "Not connected.", description: PROVIDER_ERROR_COPY[result.code] });
     }
 
+    const next = new URLSearchParams(params);
+
     for (const param of AUTH_RETURN_PARAMS) {
-      params.delete(param);
+      next.delete(param);
     }
 
-    setParams(params, { replace: true });
+    setParams(next, { replace: true });
   }, [params, setParams, toast]);
 
   // AppLayout renders routes only for a signed-in visitor (or /login).
@@ -52,7 +54,7 @@ export function SettingsRoute() {
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
         <h2 className="text-lg">Account</h2>
         <p className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">{session.email}</span>
+          Signed in as <span className="font-medium wrap-anywhere text-foreground">{session.email}</span>
         </p>
         <Button tone="cloud" onClick={signOut} className="w-fit">
           Sign out

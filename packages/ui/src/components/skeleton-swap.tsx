@@ -97,7 +97,7 @@ export function SkeletonSwap({ ready, label, skeleton, className, children, ...t
 
 /** A placeholder shape: a muted block that breathes (still with reduced motion). */
 export function SkeletonBlock({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-lg bg-muted motion-reduce:animate-none", className)} />;
+  return <div className={cn("animate-pulse rounded-lg bg-muted motion-reduce:animate-none dark:bg-foreground/10", className)} />;
 }
 
 // Varied but fixed widths, so lines look like text and never reshuffle between renders.

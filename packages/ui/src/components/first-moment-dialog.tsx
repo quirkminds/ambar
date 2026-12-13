@@ -123,7 +123,7 @@ export function FirstMomentDialog({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={
-            "fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm transition-opacity duration-500 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0"
+            "fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm transition-opacity duration-500 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/70"
           }
         />
         <Dialog.Popup
@@ -131,7 +131,7 @@ export function FirstMomentDialog({
             // Opacity and scale only: the content develops on its own; a popup-wide blur would double the paint cost.
             cn(
               FRAME_WIDTH,
-              "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background text-foreground",
+              "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-border/60 bg-background text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.2)] dark:border-foreground/12 dark:bg-card dark:shadow-[0_24px_64px_rgb(0_0_0/0.75)]",
               "transition-[opacity,scale] duration-500 ease-settle motion-reduce:transition-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             )
           }

@@ -7,6 +7,8 @@ import { useNavigate, useSearchParams } from "react-router";
 import { apiUrl } from "../api-url.ts";
 import { useAppSession } from "../session.ts";
 
+const SETTINGS = { pathname: "/settings", search: `?${IRIS_ENTRY.param}=${IRIS_ENTRY.value}` };
+
 const INTO_THE_APP = { pathname: "/", search: `?${IRIS_ENTRY.param}=${IRIS_ENTRY.value}` };
 
 // The same flow as the landing (sign in, or sign up with a link under the form), ending the same way:
@@ -17,15 +19,25 @@ export function LoginRoute() {
   // What the browser came back with (email link, Google or GitHub), read once and then removed from the
   // URL so one-time values don't linger in history.
   const [authReturn] = useState(() => readAuthReturn(params) ?? undefined);
-  const { refresh } = useAppSession();
+  const { refresh, session } = useAppSession();
+  const upgrade = params.get("upgrade") === "plus";
+  const destination = upgrade ? SETTINGS : INTO_THE_APP;
+  const returnTo = `${window.location.origin}/login${upgrade ? "?upgrade=plus" : ""}`;
   // Started when the flow ends, so the read runs while the iris closes, not after.
+  const finishing = useRef(false);
   const sessionRead = useRef<Promise<void>>(Promise.resolve());
   // Back from a provider signed in: the iris is still shut (index.html painted it), open it on the moments.
   const signedInByProvider = authReturn?.kind === "provider";
 
   useEffect(() => {
     if (signedInByProvider) {
-      void refresh().then(() => navigate(INTO_THE_APP, { replace: true }));
+      void refresh().then(() => navigate(destination, { replace: true }));
+
+      return;
+    }
+
+    if (upgrade && session && !authReturn && !finishing.current) {
+      void navigate(SETTINGS, { replace: true });
 
       return;
     }
@@ -37,7 +49,7 @@ export function LoginRoute() {
 
       setParams(params, { replace: true });
     }
-  }, [navigate, params, refresh, setParams, signedInByProvider]);
+  }, [authReturn, destination, navigate, params, refresh, session, setParams, signedInByProvider, upgrade]);
 
   if (signedInByProvider) {
     return null;
@@ -50,15 +62,16 @@ export function LoginRoute() {
         apiUrl={apiUrl}
         authReturn={authReturn}
         // The email link comes back here, where a moment attached in this flow is saved.
-        returnTo={`${window.location.origin}/login`}
+        returnTo={returnTo}
         // Google and GitHub too, with the iris shut (index.html paints it before any JS) until we're in.
-        providerReturnTo={() => withIrisEntry(`${window.location.origin}/login`)}
+        providerReturnTo={() => withIrisEntry(returnTo)}
         onSignedIn={() => {
+          finishing.current = true;
           sessionRead.current = refresh();
         }}
         onExit={() => {
           // Fully shut and the header has the new session: open onto the moments.
-          void sessionRead.current.then(() => navigate(INTO_THE_APP, { replace: true }));
+          void sessionRead.current.then(() => navigate(destination, { replace: true }));
         }}
       />
     </section>

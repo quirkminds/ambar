@@ -8,7 +8,7 @@
 @import "@fontsource-variable/figtree";
 @import "@fontsource/averia-sans-libre/700.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *):where(:not(.light, .light *)));
 
 @source "../../../../apps/*/src/**/*.{astro,ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -37,6 +37,8 @@
   /* Sky for text and links: the same hue, dark enough to read (5.5:1 on cloud). Never use sky itself for text. */
   --color-sky-deep: #3f6f80;
   --color-leaf: #537234;
+  /* Dark-surface twin of leaf (#537234): text, icons, accents and focus ring on dark ink/card (7.1–8.0:1). Never fills with cloud text. */
+  --color-leaf-light: #8cb761;
   /* Only for the amber specimen asset on the pricing section. Never text, never UI. */
   --color-resin: #e09a2f;
   /* Fluid side padding and gaps: 16 px on a phone, growing with the window to 48 px. No jumps between sizes. */
@@ -91,6 +93,8 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-well: var(--well);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -114,8 +118,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Light surface: landing and app. */
-:root {
+/* Light surface: landing and app. `.light` resets tokens locally inside dark pages (e.g. /dev specimens). */
+:root,
+.light {
   color-scheme: light;
   --background: var(--color-cloud);
   --foreground: var(--color-ink);
@@ -129,9 +134,11 @@
   --secondary-foreground: var(--color-ink);
   --muted: #f6f6f6;
   --muted-foreground: #6b6b6b;
+  --well: #f6f6f6;
   --accent: #e4eef2;
   --accent-foreground: var(--color-ink);
   --destructive: #c2412d;
+  --destructive-text: #c2412d;
   --border: #e8e8e8;
   --input: #e8e8e8;
   --ring: var(--color-leaf);
@@ -150,9 +157,15 @@
   --sidebar-accent-foreground: var(--color-ink);
   --sidebar-border: #e8e8e8;
   --sidebar-ring: var(--color-leaf);
+  --tactile-raised-light: 0 0 0 1px rgb(20 20 20 / 0.07), 0 1px 1px rgb(20 20 20 / 0.1), 0 2px 3px rgb(20 20 20 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 3px rgb(20 20 20 / 0.07);
+  --tactile-raised-dark: 0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.16), 0 2px 3px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 3px rgb(0 0 0 / 0.2);
+  --tactile-raised-surface: var(--tactile-raised-light);
+  --tactile-raised-ink: var(--tactile-raised-dark);
+  --tactile-press: 0 0 0 1px rgb(20 20 20 / 0.08), inset 0 1px 1px rgb(20 20 20 / 0.1), inset 0 2px 3px rgb(20 20 20 / 0.06);
+  --tactile-well: inset 0 1px 2px rgb(20 20 20 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.5);
 }
 
-/* Dark surface: ink. Reserved for a future dark mode. */
+/* Dark surface: ink. */
 .dark {
   color-scheme: dark;
   --background: var(--color-ink);
@@ -163,30 +176,38 @@
   --popover-foreground: var(--color-cloud);
   --primary: var(--color-cloud);
   --primary-foreground: var(--color-ink);
-  --secondary: #262626;
+  --secondary: #2c2c2c;
   --secondary-foreground: var(--color-cloud);
   --muted: #262626;
   --muted-foreground: #a3a3a3;
+  --well: #171717;
   --accent: #26323a;
   --accent-foreground: var(--color-cloud);
   --destructive: #c2412d;
-  --border: #303030;
-  --input: #303030;
-  --ring: var(--color-sky);
-  --link: var(--color-sky);
+  --destructive-text: #ec7b69;
+  --border: #363636;
+  --input: #3d3d3d;
+  --ring: var(--color-leaf-light);
+  --link: var(--color-leaf-light);
   --chart-1: var(--color-cloud);
-  --chart-2: var(--color-sky);
-  --chart-3: var(--color-leaf);
+  --chart-2: var(--color-leaf-light);
+  --chart-3: var(--color-sky);
   --chart-4: #a3a3a3;
-  --chart-5: #c2412d;
+  --chart-5: var(--destructive-text);
   --sidebar: #1f1f1f;
   --sidebar-foreground: var(--color-cloud);
   --sidebar-primary: var(--color-cloud);
   --sidebar-primary-foreground: var(--color-ink);
   --sidebar-accent: #26323a;
   --sidebar-accent-foreground: var(--color-cloud);
-  --sidebar-border: #303030;
-  --sidebar-ring: var(--color-leaf);
+  --sidebar-border: #363636;
+  --sidebar-ring: var(--color-leaf-light);
+  --tactile-raised-light: 0 0 0 1px rgb(0 0 0 / 0.25), 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 3px rgb(20 20 20 / 0.08);
+  --tactile-raised-dark: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 3px rgb(0 0 0 / 0.3);
+  --tactile-raised-surface: 0 0 0 1px rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -2px 3px rgb(0 0 0 / 0.35);
+  --tactile-raised-ink: var(--tactile-raised-light);
+  --tactile-press: 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 2px rgb(0 0 0 / 0.55), inset 0 2px 4px rgb(0 0 0 / 0.35);
+  --tactile-well: inset 0 1px 2px rgb(0 0 0 / 0.6), inset 0 -1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 /*
@@ -218,7 +239,7 @@
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
-    scrollbar-color: var(--muted-foreground) transparent;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 26%, transparent) transparent;
   }
   *::-webkit-scrollbar {
     width: 0.5rem;
@@ -228,11 +249,11 @@
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background-color: var(--muted-foreground);
+    background-color: color-mix(in srgb, var(--foreground) 26%, transparent);
     border-radius: 9999px;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background-color: var(--foreground);
+    background-color: color-mix(in srgb, var(--foreground) 45%, transparent);
   }
   html {
     @apply scroll-smooth;

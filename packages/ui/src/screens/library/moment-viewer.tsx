@@ -23,10 +23,10 @@ export function MomentViewer({ moment, onClose }: MomentViewerProps) {
   return (
     <Dialog.Root open={moment !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/75" />
         <Dialog.Popup
           className={cn(
-            "fixed z-50 flex flex-col overflow-hidden bg-background text-foreground outline-hidden",
+            "fixed z-50 flex flex-col overflow-hidden border border-border/80 bg-background text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.25)] outline-hidden dark:border-foreground/12 dark:bg-card dark:shadow-[0_24px_64px_rgb(0_0_0/0.65)]",
             "inset-x-0 top-8 bottom-0 rounded-t-3xl md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(46rem,calc(100dvh-4rem))] md:w-[min(64rem,calc(100%-3rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl",
             "transition-[opacity,translate,scale] duration-300 ease-out-soft motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 max-md:data-ending-style:translate-y-8 max-md:data-starting-style:translate-y-8 md:data-ending-style:scale-95 md:data-starting-style:scale-95",
           )}
@@ -60,14 +60,14 @@ function ViewerContent({ moment, onClose }: { moment: Moment; onClose: () => voi
 
   return (
     <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="relative grid min-h-64 place-items-center overflow-hidden bg-muted max-md:max-h-[45dvh]">
+      <div className="relative grid min-h-64 place-items-center overflow-hidden bg-muted max-md:max-h-[45dvh] dark:bg-background">
         <ViewerMedia moment={moment} />
       </div>
       <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-6">
         <header className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <Dialog.Title className="text-2xl tracking-tight text-balance">{momentLabel(moment)}</Dialog.Title>
-            <Dialog.Description className="text-sm text-muted-foreground">
+            <Dialog.Title className="text-2xl tracking-tight text-balance wrap-anywhere">{momentLabel(moment)}</Dialog.Title>
+            <Dialog.Description className="text-sm wrap-anywhere text-muted-foreground">
               {[source, shortDate(moment.createdAt)].filter(Boolean).join(" · ")}
             </Dialog.Description>
           </div>
@@ -112,12 +112,12 @@ function ViewerContent({ moment, onClose }: { moment: Moment; onClose: () => voi
                   aria-pressed={inside}
                   onClick={() => toggle(collection)}
                   className={cn(
-                    "flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm outline-hidden transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring",
+                    "flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 text-sm outline-hidden transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring motion-reduce:transition-none",
                     inside ? "border-ink bg-ink text-cloud dark:border-cloud dark:bg-cloud dark:text-ink" : "hover:bg-muted",
                   )}
                 >
-                  {inside && <CheckIcon weight="bold" aria-hidden className="size-3.5" />}
-                  {collection.name}
+                  {inside && <CheckIcon weight="bold" aria-hidden className="size-3.5 shrink-0" />}
+                  <span className="truncate">{collection.name}</span>
                 </button>
               );
             })}
@@ -137,7 +137,7 @@ function ViewerContent({ moment, onClose }: { moment: Moment; onClose: () => voi
             <h3 className="text-sm font-medium">About</h3>
             <p className="flex flex-wrap gap-1.5">
               {moment.topics.map((topic) => (
-                <span key={topic} className="rounded-full bg-muted px-2.5 py-0.5 text-sm text-muted-foreground">
+                <span key={topic} className="max-w-full rounded-full bg-muted px-2.5 py-0.5 text-sm wrap-anywhere text-muted-foreground">
                   {topic}
                 </span>
               ))}
@@ -145,12 +145,12 @@ function ViewerContent({ moment, onClose }: { moment: Moment; onClose: () => voi
           </section>
         )}
 
-        {moment.note !== undefined && <p className="rounded-2xl bg-muted p-4 text-pretty">{moment.note}</p>}
+        {moment.note !== undefined && <p className="rounded-2xl bg-muted p-4 wrap-anywhere text-pretty">{moment.note}</p>}
 
         {moment.readings !== undefined && (
           <section aria-label="Read in it" className="flex flex-col gap-1.5">
             <h3 className="text-sm font-medium">Read in it</h3>
-            <p className="text-sm text-pretty text-muted-foreground">“{moment.readings}”</p>
+            <p className="text-sm wrap-anywhere text-pretty text-muted-foreground">“{moment.readings}”</p>
           </section>
         )}
 
@@ -186,11 +186,11 @@ function ViewerMedia({ moment }: { moment: Moment }) {
       );
     case "link":
       return moment.imageUrl === undefined ? (
-        <p className="p-6 text-center text-muted-foreground">{moment.url}</p>
+        <p className="max-w-full p-6 text-center wrap-anywhere text-muted-foreground">{moment.url}</p>
       ) : (
         <img src={moment.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
       );
     case "file":
-      return <img src={moment.previewUrl} alt={`First page of ${moment.name}`} className="max-h-[90%] max-w-[90%] rounded-sm object-contain shadow-[0_12px_32px_rgb(20_20_20/0.15)]" />;
+      return <img src={moment.previewUrl} alt={`First page of ${moment.name}`} className="max-h-[90%] max-w-[90%] rounded-sm object-contain shadow-[0_12px_32px_rgb(20_20_20/0.15)] dark:shadow-[0_12px_36px_rgb(0_0_0/0.55)]" />;
   }
 }

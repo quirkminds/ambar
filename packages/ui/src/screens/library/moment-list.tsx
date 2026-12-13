@@ -173,7 +173,7 @@ function MomentKindIndicator({ moment, className }: { moment: Moment; className?
     photo: { label: "IMAGE", color: "bg-leaf text-cloud" },
     clip: { label: "VIDEO", color: "bg-sky text-ink" },
     link: { label: "URL", color: "border border-sky-deep/30 bg-cloud text-sky-deep dark:border-sky/30 dark:bg-secondary dark:text-sky" },
-    file: { label: "PDF", color: "bg-muted text-muted-foreground" },
+    file: { label: "PDF", color: "border border-border bg-background text-muted-foreground dark:bg-card" },
   }[moment.kind];
 
   return (
@@ -224,7 +224,7 @@ function PreviewFrame({ moment }: { moment: Moment }) {
   const embed = moment.kind === "link" ? moment.embed : undefined;
 
   return (
-    <section aria-label="Preview" className="relative aspect-video max-h-[45dvh] w-full shrink-0 rounded-2xl border border-border/60 bg-card p-2 shadow-sm">
+    <section aria-label="Preview" className="relative aspect-video max-h-[45dvh] w-full shrink-0 rounded-2xl border border-border/60 bg-card p-2 shadow-sm dark:border-border dark:shadow-[0_2px_8px_rgb(0_0_0/0.35)]">
       <div className="relative size-full overflow-hidden rounded-xl bg-muted/35">
         {browsing && moment.kind === "link" ? <LivePage moment={moment} /> : <SavedMedia moment={moment} />}
       </div>
@@ -260,7 +260,7 @@ function SavedMedia({ moment }: { moment: Moment }) {
         <>
           <PreviewImage key={moment.imageUrl} src={moment.imageUrl} alt={`Saved capture of ${momentLabel(moment)}`} />
           {moment.embed === undefined && moment.imageUrl !== undefined && (
-            <p className="absolute inset-x-3 bottom-3 rounded-xl bg-background/90 px-3 py-2 text-sm text-foreground shadow-sm backdrop-blur">
+            <p className="absolute inset-x-3 bottom-3 rounded-xl border border-border/80 bg-background/90 px-3 py-2 text-sm text-foreground shadow-sm backdrop-blur dark:shadow-[0_4px_16px_rgb(0_0_0/0.45)]">
               This site can't be shown inside Ambar. Open the original to visit it.
             </p>
           )}
@@ -317,9 +317,9 @@ function LivePage({ moment }: { moment: LinkMoment }) {
         referrerPolicy="no-referrer"
         allow={embed.kind === "player" ? "autoplay; encrypted-media; fullscreen" : undefined}
         onLoad={() => setLoaded(true)}
-        className={cn("absolute inset-0 size-full border-0 bg-background transition-opacity duration-300 motion-reduce:transition-none", loaded ? "opacity-100" : "opacity-0")}
+        className={cn("absolute inset-0 size-full border-0 transition-opacity duration-300 motion-reduce:transition-none", embed.kind === "player" ? "bg-ink" : "bg-cloud [color-scheme:light]", loaded ? "opacity-100" : "opacity-0")}
       />
-      <p aria-live="polite" className={cn("absolute inset-x-3 bottom-3 rounded-xl bg-background/90 px-3 py-2 text-sm text-foreground shadow-sm backdrop-blur", loaded && "sr-only")}>
+      <p aria-live="polite" className={cn("absolute inset-x-3 bottom-3 rounded-xl border border-border/80 bg-background/90 px-3 py-2 text-sm text-foreground shadow-sm backdrop-blur dark:shadow-[0_4px_16px_rgb(0_0_0/0.45)]", loaded && "sr-only")}>
         {loaded ? "Page loaded." : slow ? "Taking longer than usual. You can open the original instead." : "Loading the page…"}
       </p>
     </>
@@ -367,7 +367,7 @@ function Details({ moment, onTrash }: { moment: Moment; onTrash: () => void }) {
           <dt className="text-muted-foreground">{moment.kind === "link" ? "URL" : "Original"}</dt>
           <dd className="min-w-0 text-right">
             {moment.kind === "link" ? (
-              <a href={moment.url} onClick={open} target="_blank" rel="noreferrer" title={moment.url} className="inline-block max-w-full truncate rounded-sm text-sky-deep underline-offset-4 outline-hidden hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring">
+              <a href={moment.url} onClick={open} target="_blank" rel="noreferrer" title={moment.url} className="inline-block max-w-full truncate rounded-sm text-sky-deep underline-offset-4 outline-hidden hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring dark:text-sky">
                 {hostOf(moment.url)}
               </a>
             ) : (
