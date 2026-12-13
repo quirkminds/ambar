@@ -274,7 +274,7 @@ export function answer(query: string, moments: Moment[], collections: Collection
     .map((moment) => ({ moment, score: scoreMoment(moment, collections, words, range) }))
     .filter((entry) => entry.score > 0)
     .toArray()
-    .sort((a, b) => b.score - a.score || Date.parse(b.moment.createdAt) - Date.parse(a.moment.createdAt));
+    .toSorted((a, b) => b.score - a.score || Date.parse(b.moment.createdAt) - Date.parse(a.moment.createdAt));
 
   const best = ranked[0]?.moment ?? null;
 

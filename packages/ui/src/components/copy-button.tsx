@@ -67,7 +67,7 @@ export function CopyButton({ value, onCopy, label = "Copy link", copiedLabel = "
         <span aria-hidden={status !== null} className={cn(LAYER, status !== null && "opacity-0")}>
           {label}
         </span>
-        <span aria-hidden={status === null} className={cn(LAYER, copied ? "text-link" : "text-destructive", status === null && "opacity-0")}>
+        <span aria-hidden={status === null} className={cn(LAYER, copied ? "text-link" : "text-destructive-text", status === null && "opacity-0")}>
           {feedback}
         </span>
       </span>

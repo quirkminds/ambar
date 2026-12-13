@@ -3,25 +3,28 @@
 import { cn } from "./utils.ts";
 
 /** Raised key on a light fill (cloud, sky). */
-export const RAISED_LIGHT =
-  "shadow-[0_0_0_1px_rgb(20_20_20/0.07),0_1px_1px_rgb(20_20_20/0.1),0_2px_3px_rgb(20_20_20/0.08),inset_0_1px_0_rgb(255_255_255/0.6),inset_0_-2px_3px_rgb(20_20_20/0.07)]";
+export const RAISED_LIGHT = "shadow-(shadow:--tactile-raised-light)";
 
-/** Raised key on a dark or saturated fill (ink, leaf, danger). */
-export const RAISED_DARK =
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_1px_rgb(0_0_0/0.16),0_2px_3px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.16),inset_0_-2px_3px_rgb(0_0_0/0.2)]";
+/** Raised key on a dark or saturated fill (leaf, danger). */
+export const RAISED_DARK = "shadow-(shadow:--tactile-raised-dark)";
 
-/** Key pushed in, while held. Written out in full so Tailwind can see the class. */
-export const PRESS_ACTIVE = "active:translate-y-px active:shadow-[0_0_0_1px_rgb(20_20_20/0.08),inset_0_1px_1px_rgb(20_20_20/0.1),inset_0_2px_3px_rgb(20_20_20/0.06)]";
+/** Raised neutral key that adapts from light cloud to elevated dark secondary. */
+export const RAISED_SURFACE = "shadow-(shadow:--tactile-raised-surface)";
+
+/** Raised primary key that adapts from dark ink to light cloud in dark mode. */
+export const RAISED_INK = "shadow-(shadow:--tactile-raised-ink)";
+
+/** Key pushed in, while held. */
+export const PRESS_ACTIVE = "active:translate-y-px active:shadow-(shadow:--tactile-press)";
 
 /** Key latched in: pressed toggles and selected segments. */
-export const PRESS_LATCHED = "data-pressed:translate-y-px data-pressed:shadow-[0_0_0_1px_rgb(20_20_20/0.08),inset_0_1px_1px_rgb(20_20_20/0.1),inset_0_2px_3px_rgb(20_20_20/0.06)]";
+export const PRESS_LATCHED = "data-pressed:translate-y-px data-pressed:shadow-(shadow:--tactile-press)";
 
 /** Raised key that appears when a segment is selected. */
-export const SELECTED_RAISED = "data-pressed:shadow-[0_0_0_1px_rgb(20_20_20/0.07),0_1px_1px_rgb(20_20_20/0.1),0_2px_3px_rgb(20_20_20/0.08),inset_0_1px_0_rgb(255_255_255/0.6),inset_0_-2px_3px_rgb(20_20_20/0.07)]";
+export const SELECTED_RAISED = "data-pressed:shadow-(shadow:--tactile-raised-surface)";
 
 /** Recessed well that holds keys (segmented control, switch track). */
-export const WELL =
-  "bg-muted shadow-[inset_0_1px_2px_rgb(20_20_20/0.08),inset_0_-1px_0_rgb(255_255_255/0.5)] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)]";
+export const WELL = "bg-well shadow-(shadow:--tactile-well)";
 
 /** Behavior every tactile control shares: focus, motion, disabled. */
 export const TACTILE_BASE = cn(
@@ -34,9 +37,9 @@ export const TACTILE_BASE = cn(
 export type TactileTone = "ink" | "cloud" | "sky" | "leaf" | "danger";
 
 export const TONE: Record<TactileTone, string> = {
-  // On a dark surface ink would vanish into the background; a 1px cloud edge keeps the key visible.
-  ink: cn("bg-ink text-cloud hover:brightness-125 dark:bg-cloud dark:text-ink dark:hover:brightness-95", RAISED_DARK),
-  cloud: cn("bg-cloud text-ink hover:brightness-[0.98] dark:bg-secondary dark:text-foreground dark:hover:brightness-110", RAISED_LIGHT),
+  // Primary key: ink on light surfaces, cloud on dark surfaces; bevel adapts through --tactile-raised-ink.
+  ink: cn("bg-ink text-cloud hover:brightness-125 dark:bg-cloud dark:text-ink dark:hover:brightness-95", RAISED_INK),
+  cloud: cn("bg-cloud text-ink hover:brightness-[0.98] dark:bg-secondary dark:text-foreground dark:hover:brightness-110", RAISED_SURFACE),
   sky: cn("bg-sky text-ink hover:brightness-[1.04]", RAISED_LIGHT),
   leaf: cn("bg-leaf text-cloud hover:brightness-110", RAISED_DARK),
   danger: cn("bg-destructive text-cloud hover:brightness-110", RAISED_DARK),

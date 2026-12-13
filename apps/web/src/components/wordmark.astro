@@ -13,11 +13,9 @@ const mono = variant === "mono";
 
 const end = mono ? "text-current" : variant === "ink" ? "text-cloud" : "text-ink dark:text-cloud";
 
-const middle = mono ? "text-current" : "text-link";
+const middle = mono ? "text-current" : variant === "ink" ? "text-leaf-light" : "text-link";
 
 const sky = mono ? "text-current" : "text-sky";
-
-const accentFill = mono ? "currentColor" : "#537234";
 
 const midrib = mono ? "currentColor" : "#ffffff";
 
@@ -56,7 +54,7 @@ const letters = [
                 size === "banner" ? "bottom-[0.75em]" : "bottom-[0.9em]",
               ]}
             >
-              <path d={leaf} fill={accentFill} />
+              <path d={leaf} fill="currentColor" />
               <path
                 d="M28 12V86"
                 fill="none"

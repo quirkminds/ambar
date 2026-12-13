@@ -126,7 +126,7 @@ export function CanvasScreen({ onOpenMoment }: CanvasScreenProps) {
       onPointerUp={up}
       onPointerCancel={up}
       onWheel={wheel}
-      className="fixed inset-0 cursor-grab touch-none overflow-hidden bg-muted/60 select-none active:cursor-grabbing [background-image:radial-gradient(rgb(20_20_20/0.12)_1px,transparent_1px)] [background-size:24px_24px] dark:[background-image:radial-gradient(rgb(255_255_255/0.12)_1px,transparent_1px)]"
+      className="fixed inset-0 cursor-grab touch-none overflow-hidden bg-muted/60 select-none active:cursor-grabbing [background-image:radial-gradient(rgb(20_20_20/0.12)_1px,transparent_1px)] [background-size:24px_24px] dark:bg-background dark:[background-image:radial-gradient(rgb(255_255_255/0.12)_1px,transparent_1px)]"
     >
       <h1 className="sr-only">Canvas</h1>
       {moments !== null && list.length === 0 && (
@@ -154,7 +154,7 @@ export function CanvasScreen({ onOpenMoment }: CanvasScreenProps) {
               aria-label={momentLabel(moment)}
               style={{ left: x, top: y, rotate: `${rotate}deg` }}
               className={cn(
-                "absolute w-56 cursor-pointer rounded-xl bg-card p-2 pb-3 shadow-[0_2px_4px_rgb(20_20_20/0.08),0_12px_28px_rgb(20_20_20/0.12)] outline-hidden",
+                "absolute w-56 cursor-pointer rounded-xl border border-border/50 bg-card p-2 pb-3 shadow-[0_2px_4px_rgb(20_20_20/0.08),0_12px_28px_rgb(20_20_20/0.12)] outline-hidden dark:border-border dark:shadow-[0_2px_6px_rgb(0_0_0/0.45),0_14px_32px_rgb(0_0_0/0.55)]",
                 "transition-[translate,box-shadow] duration-200 ease-out-soft hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-ring motion-reduce:transition-none",
               )}
             >

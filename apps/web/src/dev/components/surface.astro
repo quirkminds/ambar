@@ -9,7 +9,7 @@ const { tone } = Astro.props;
 <div
   class:list={[
     "flex flex-col gap-3 rounded-2xl border bg-background p-6 text-foreground",
-    tone === "ink" && "dark",
+    tone === "ink" ? "dark" : "light",
   ]}
 >
   <span class="text-xs font-medium tracking-widest text-muted-foreground uppercase">{tone}</span>

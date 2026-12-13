@@ -14,25 +14,25 @@ export function PhoneMockup({ children, className }: PhoneMockupProps) {
     <div
       data-slot="phone-mockup"
       className={cn(
-        "relative aspect-[70.6/146.6] w-full bg-cloud bg-linear-to-br from-cloud via-ink/25 to-cloud shadow-[0_18px_40px_-24px_var(--color-ink)] ring-1 ring-ink/20 [border-radius:16%/7.7%]",
+        "relative aspect-[70.6/146.6] w-full bg-cloud bg-linear-to-br from-cloud via-ink/25 to-cloud shadow-[0_18px_40px_-24px_var(--color-ink)] ring-1 ring-ink/20 [border-radius:16%/7.7%] dark:shadow-[0_24px_70px_-20px_rgb(0_0_0/0.7)] dark:ring-cloud/20",
         className,
       )}
     >
       <div
         aria-hidden
-        className="absolute top-[15.5%] -left-[0.8%] h-[3.2%] w-[0.8%] rounded-l-sm bg-ink/40"
+        className="absolute top-[15.5%] -left-[0.8%] h-[3.2%] w-[0.8%] rounded-l-sm bg-ink/40 dark:bg-cloud/35"
       />
       <div
         aria-hidden
-        className="absolute top-[21%] -left-[0.8%] h-[7.2%] w-[0.8%] rounded-l-sm bg-ink/40"
+        className="absolute top-[21%] -left-[0.8%] h-[7.2%] w-[0.8%] rounded-l-sm bg-ink/40 dark:bg-cloud/35"
       />
       <div
         aria-hidden
-        className="absolute top-[30.5%] -left-[0.8%] h-[7.2%] w-[0.8%] rounded-l-sm bg-ink/40"
+        className="absolute top-[30.5%] -left-[0.8%] h-[7.2%] w-[0.8%] rounded-l-sm bg-ink/40 dark:bg-cloud/35"
       />
       <div
         aria-hidden
-        className="absolute top-[23%] -right-[0.8%] h-[11.5%] w-[0.8%] rounded-r-sm bg-ink/40"
+        className="absolute top-[23%] -right-[0.8%] h-[11.5%] w-[0.8%] rounded-r-sm bg-ink/40 dark:bg-cloud/35"
       />
       <div className="absolute inset-x-[0.8%] inset-y-[0.4%] bg-ink [border-radius:15.5%/7.45%]">
         <div className="absolute inset-x-[1.4%] inset-y-[0.7%] overflow-hidden bg-cloud [border-radius:14.4%/6.9%]">

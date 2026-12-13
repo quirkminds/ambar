@@ -10,6 +10,7 @@ import { Button } from "../../components/button.tsx";
 import { MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuRoot, MenuTrigger } from "../../components/menu.tsx";
 import { PromptDialog } from "../../components/prompt-dialog.tsx";
 import { PLATFORM_ICONS } from "../../lib/platform-icons.ts";
+import { PRESS_ACTIVE, RAISED_INK } from "../../lib/tactile.ts";
 import { cn } from "../../lib/utils.ts";
 import { asUrl } from "./keep-zone.tsx";
 import { useLibrary } from "./library-context.tsx";
@@ -26,10 +27,10 @@ type Extra = "tags" | "collection" | "note";
 const EXTRAS: Extra[] = ["tags", "collection", "note"];
 
 const GLASS =
-  "border border-border bg-background/95 shadow-[0_0_0_1px_rgb(20_20_20/0.03),0_1px_2px_rgb(20_20_20/0.05),0_12px_32px_rgb(20_20_20/0.10),inset_0_1px_0_rgb(255_255_255/0.7)] supports-[backdrop-filter]:bg-background/75 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 dark:shadow-[0_12px_32px_rgb(0_0_0/0.4)]";
+  "border border-border bg-popover/95 shadow-[0_0_0_1px_rgb(20_20_20/0.03),0_1px_2px_rgb(20_20_20/0.05),0_12px_32px_rgb(20_20_20/0.10),inset_0_1px_0_rgb(255_255_255/0.7)] supports-[backdrop-filter]:bg-popover/80 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 dark:border-foreground/12 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.08)]";
 
 const CHIP =
-  "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm outline-hidden transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring motion-reduce:transition-none";
+  "flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 text-sm outline-hidden transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring motion-reduce:transition-none";
 
 const FIELD =
   "h-10 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-base outline-hidden transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 motion-reduce:transition-none sm:text-sm";
@@ -197,13 +198,13 @@ export function KeepComposer() {
                   </label>
                   <div className={cn(FIELD, "flex h-auto min-h-10 flex-wrap items-center gap-1.5 py-1 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40")}>
                     {tags.map((tag) => (
-                      <span key={tag} className="flex h-7 items-center gap-1 rounded-full bg-sky/40 pr-1 pl-2.5 text-sm">
-                        {tag}
+                      <span key={tag} className="flex h-7 max-w-full min-w-0 items-center gap-1 rounded-full bg-sky/40 pr-1 pl-2.5 text-sm dark:bg-accent dark:text-sky">
+                        <span className="truncate">{tag}</span>
                         <button
                           type="button"
                           aria-label={`Remove tag ${tag}`}
                           onClick={() => setTags(tags.filter((item) => item !== tag))}
-                          className="grid size-5 place-items-center rounded-full outline-hidden hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+                          className="grid size-5 shrink-0 place-items-center rounded-full outline-hidden hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
                         >
                           <XIcon weight="bold" aria-hidden className="size-3" />
                         </button>
@@ -229,8 +230,8 @@ export function KeepComposer() {
                     <div className="flex flex-wrap gap-1.5">
                       {suggestions.map((tag) => (
                         <button key={tag} type="button" onClick={() => addTags(tag)} aria-label={`Add tag ${tag}`} className={cn(CHIP, "h-7 border-dashed px-2.5 text-muted-foreground hover:text-foreground")}>
-                          <PlusIcon weight="bold" aria-hidden className="size-3" />
-                          {tag}
+                          <PlusIcon weight="bold" aria-hidden className="size-3 shrink-0" />
+                          <span className="truncate">{tag}</span>
                         </button>
                       ))}
                     </div>
@@ -252,8 +253,8 @@ export function KeepComposer() {
                         onClick={() => setCollectionIds(toggle(collectionIds, collection.id))}
                     className={cn(CHIP, inside ? "border-ink bg-ink text-cloud dark:border-cloud dark:bg-cloud dark:text-ink" : "hover:bg-muted")}
                       >
-                        {inside && <CheckIcon weight="bold" aria-hidden className="size-3.5" />}
-                        {collection.name}
+                        {inside && <CheckIcon weight="bold" aria-hidden className="size-3.5 shrink-0" />}
+                        <span className="truncate">{collection.name}</span>
                       </button>
                     );
                   })}
@@ -285,17 +286,17 @@ export function KeepComposer() {
               type="button"
               aria-expanded={extras.includes(extra)}
               onClick={() => setExtras(toggle(extras, extra))}
-              className={cn(GLASS, CHIP, "text-muted-foreground hover:text-foreground", (extras.includes(extra) || filled[extra]) && "text-foreground")}
+              className={cn(GLASS, CHIP, "max-w-[min(14rem,calc(100vw-2*var(--spacing-gutter)))] text-muted-foreground hover:text-foreground", (extras.includes(extra) || filled[extra]) && "text-foreground")}
             >
-              {filled[extra] ? <CheckIcon weight="bold" aria-hidden className="size-3.5 text-link" /> : <PlusIcon weight="bold" aria-hidden className="size-3.5" />}
-              {chipLabel[extra]}
+              {filled[extra] ? <CheckIcon weight="bold" aria-hidden className="size-3.5 shrink-0 text-link" /> : <PlusIcon weight="bold" aria-hidden className="size-3.5 shrink-0" />}
+              <span className="truncate">{chipLabel[extra]}</span>
             </button>
           ))}
         </div>
       )}
 
       {open && error !== "" && (
-        <p id={ids.error} role="alert" className={cn(GLASS, "rounded-full px-4 py-1.5 text-sm text-destructive")}>
+        <p id={ids.error} role="alert" className={cn(GLASS, "rounded-full px-4 py-1.5 text-sm text-destructive-text")}>
           {error}
         </p>
       )}
@@ -371,7 +372,11 @@ export function KeepComposer() {
               <MenuRoot>
                 <MenuTrigger
                   aria-label="Where to keep it"
-                  className="grid h-10 w-8 place-items-center rounded-r-full border-l border-cloud/15 bg-ink text-cloud outline-hidden hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring dark:border-ink/15 dark:bg-cloud dark:text-ink dark:hover:bg-cloud/90"
+                  className={cn(
+                    "grid h-10 w-8 place-items-center rounded-r-full border-l border-cloud/15 bg-ink text-cloud outline-hidden transition-[filter,box-shadow,transform] duration-200 ease-tactile hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring motion-reduce:transition-none dark:border-ink/15 dark:bg-cloud dark:text-ink dark:hover:brightness-95",
+                    RAISED_INK,
+                    PRESS_ACTIVE,
+                  )}
                 >
                   <CaretDownIcon weight="bold" aria-hidden className="size-3.5" />
                 </MenuTrigger>

@@ -27,7 +27,7 @@ export function TeamMemberCard({ name, role, imageSrc, imageAlt, socialLinks, cl
   return (
     <article
       data-slot="team-member-card"
-      className={cn("group relative isolate aspect-7/9 w-full max-w-80 overflow-hidden rounded-2xl bg-sky ring-1 ring-foreground/10", className)}
+      className={cn("group relative isolate aspect-7/9 w-full max-w-80 overflow-hidden rounded-2xl bg-sky ring-1 ring-foreground/10 dark:bg-accent", className)}
     >
       {imageSrc ? (
         <img
@@ -39,7 +39,7 @@ export function TeamMemberCard({ name, role, imageSrc, imageAlt, socialLinks, cl
         />
       ) : (
         <div role="img" aria-label={`Portrait placeholder for ${name}`} className="absolute inset-0 grid place-items-center">
-          <UserIcon weight="fill" aria-hidden className="size-40 text-ink/20" />
+          <UserIcon weight="fill" aria-hidden className="size-40 text-ink/20 dark:text-sky/25" />
         </div>
       )}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/95 via-ink/30 to-transparent" />

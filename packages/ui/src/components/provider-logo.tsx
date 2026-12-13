@@ -1,5 +1,5 @@
 // The providers' own logos, drawn inline (nothing to load). Their colors are theirs, not Ambar's palette:
-// Google's sign-in branding guidelines require the full-color "G" on a light surface
+// Google's sign-in branding guidelines define the full-color "G"
 // (developers.google.com/identity/branding-guidelines); GitHub's mark (Octicons "mark-github", MIT) takes
 // the text color.
 import type { Provider } from "@ambar/core";

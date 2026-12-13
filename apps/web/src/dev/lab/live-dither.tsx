@@ -33,7 +33,7 @@ export const DEFAULT_LIVE_DITHER: LiveDitherConfig = {
 
 const FIELD = "w-full rounded-lg border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-const RANGE_FOCUS = "accent-leaf focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring";
+const RANGE_FOCUS = "accent-link focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 const SWATCHES = { ink: "bg-ink", cloud: "bg-cloud", sky: "bg-sky", leaf: "bg-leaf" };
 

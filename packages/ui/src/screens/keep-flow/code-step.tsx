@@ -112,7 +112,7 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
           disabled={dead}
           describedBy={message === "" ? undefined : errorId}
         />
-        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive">
+        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive-text">
           {busy ? "" : message}
         </p>
         <p aria-live="polite" className="sr-only">

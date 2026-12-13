@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#f59e0b"/><circle cx="16" cy="16" r="5" fill="#fef3c7" opacity=".7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="amber-favicon-gradient" cx="38%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#f4d48a"/>
+      <stop offset="62%" stop-color="#e09a2f"/>
+      <stop offset="100%" stop-color="#b87a18"/>
+    </radialGradient>
+  </defs>
+  <path d="M100 18c28 4 58 28 66 62 8 36-8 78-40 92-34 14-78-2-90-36C22 96 40 28 100 18z" fill="url(#amber-favicon-gradient)" stroke="#a87416" stroke-width="2"/>
+  <g transform="translate(100 108) rotate(14) scale(1.2) translate(-28 -48)">
+    <path d="M28 2C48 18 54 52 28 94C2 52 8 18 28 2Z" fill="#537234"/>
+    <path d="M28 12V86M28 32L16 24M28 32L40 24M28 52L14 42M28 52L42 42M28 70L18 62M28 70L38 62" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="78" cy="52" rx="28" ry="12" transform="rotate(-24 78 52)" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="132" cy="150" r="5" fill="#ffffff" fill-opacity="0.45"/>
+</svg>

@@ -163,8 +163,8 @@ export function SearchPalette({ open, onOpenChange, destinations, onOpenMoment, 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed top-[12vh] left-1/2 z-50 flex max-h-[76vh] w-[min(40rem,calc(100%-1.5rem))] -translate-x-1/2 flex-col overflow-hidden rounded-3xl bg-background text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.25)] outline-hidden transition-[opacity,scale] duration-200 ease-out-soft motion-reduce:transition-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/70" />
+        <Dialog.Popup className="fixed top-[12vh] left-1/2 z-50 flex max-h-[76vh] w-[min(40rem,calc(100%-1.5rem))] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-border/80 bg-popover text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.25)] outline-hidden transition-[opacity,scale] duration-200 ease-out-soft motion-reduce:transition-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:border-foreground/12 dark:shadow-[0_24px_64px_rgb(0_0_0/0.65)]">
           <Dialog.Title className="sr-only">Search your moments</Dialog.Title>
           <div className="flex h-14 shrink-0 items-center gap-3 border-b px-5">
             <MagnifyingGlassIcon weight="bold" aria-hidden className="size-5 shrink-0 text-muted-foreground" />
@@ -210,7 +210,7 @@ export function SearchPalette({ open, onOpenChange, destinations, onOpenMoment, 
                         onPointerMove={() => setActive(index)}
                         onClick={item.select}
                         onKeyDown={(event) => event.key === "Enter" && item.select()}
-                        className={cn("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm", index === current && "bg-muted")}
+                        className={cn("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm", index === current && "bg-muted dark:bg-foreground/10")}
                       >
                         <span aria-hidden className="grid size-9 shrink-0 place-items-center text-muted-foreground">
                           {item.visual}

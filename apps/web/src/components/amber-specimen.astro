@@ -1,5 +1,4 @@
 ---
-import { Button } from "@ambar/ui/components/button";
 import { Image } from "astro:assets";
 import leafCloud from "@/assets/pricing/leaf-cloud.webp";
 import leafInk from "@/assets/pricing/leaf-ink.webp";
@@ -9,35 +8,47 @@ import surfaceMapUrl from "@/assets/pricing/surface-map.png?url";
 
 type Props = {
   size?: "sprout" | "leaf";
-  surface?: "cloud" | "ink";
+  surface?: "auto" | "cloud" | "ink";
 };
 
-const { size = "leaf", surface = "cloud" } = Astro.props;
+const { size = "leaf", surface = "auto" } = Astro.props;
 
 const posters = { sprout: { cloud: sproutCloud, ink: sproutInk }, leaf: { cloud: leafCloud, ink: leafInk } };
+
+const layers =
+  surface === "auto"
+    ? [
+        { src: posters[size].cloud, className: "absolute inset-0 size-full dark:hidden" },
+        { src: posters[size].ink, className: "hidden absolute inset-0 size-full dark:block" },
+      ]
+    : [{ src: posters[size][surface], className: "absolute inset-0 size-full" }];
 ---
 
 <div data-amber-specimen data-amber-size={size} data-amber-surface={surface} data-amber-map={surfaceMapUrl} class="relative mx-auto aspect-square w-full max-w-56">
   <div data-amber-drop aria-hidden="true" class="absolute inset-0">
-    <Image
-      data-amber-poster
-      src={posters[size][surface]}
-      alt=""
-      width={336}
-      height={336}
-      widths={[224, 336]}
-      sizes="224px"
-      format="webp"
-      quality={80}
-      loading="lazy"
-      class="absolute inset-0 size-full"
-    />
+    {
+      layers.map((layer) => (
+        <Image
+          data-amber-poster
+          src={layer.src}
+          alt=""
+          width={336}
+          height={336}
+          widths={[224, 336]}
+          sizes="224px"
+          format="webp"
+          quality={80}
+          loading="lazy"
+          class={layer.className}
+        />
+      ))
+    }
   </div>
-  <Button
+  <button
+    type="button"
     data-amber-control
     hidden
-    tone="cloud"
     aria-label="Press the amber drop"
-    className="absolute top-[8%] right-[14%] bottom-[10%] left-[14%] h-auto w-auto touch-pan-y rounded-[50%_52%_48%_50%/58%_50%_50%_42%] bg-transparent p-0 shadow-none hover:brightness-100 active:translate-y-0 active:shadow-none motion-reduce:hidden [&[hidden]]:hidden"
-  />
+    class="absolute top-[8%] right-[14%] bottom-[10%] left-[14%] cursor-pointer touch-pan-y rounded-[50%_52%_48%_50%/58%_50%_50%_42%] bg-transparent p-0 outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:hidden [&[hidden]]:hidden"
+  ></button>
 </div>

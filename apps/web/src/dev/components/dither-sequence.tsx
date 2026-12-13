@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useId, useState } from "react";
 import { ditherFrames, ditherProfiles, ditherSettings, type DitherProfileId } from "../data/dither-sequence.ts";
 import { DEFAULT_LIVE_DITHER, LiveDitherControls, LiveDitherImage, liveDitherSettings, readDitherEnvironment, type LiveDitherConfig } from "../lab/live-dither.tsx";
 
-const RANGE_FOCUS = "accent-leaf focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring";
+const RANGE_FOCUS = "accent-link focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 export function DitherSequence() {
   const id = useId();
@@ -190,7 +190,7 @@ export function DitherSequence() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {(["cloud", "ink"] as const).map((surface) => (
-          <figure key={surface} className={`flex flex-col gap-3 rounded-2xl border bg-background p-4 text-foreground ${surface === "ink" ? "dark" : ""}`}>
+          <figure key={surface} className={`flex flex-col gap-3 rounded-2xl border bg-background p-4 text-foreground ${surface === "ink" ? "dark" : "light"}`}>
             <figcaption className="text-xs font-medium tracking-widest uppercase">{surface}</figcaption>
             <div className="relative mx-auto aspect-3/4 w-full max-w-80 overflow-hidden rounded-lg">
               <img

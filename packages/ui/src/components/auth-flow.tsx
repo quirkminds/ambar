@@ -12,7 +12,8 @@ import type { AuthReturn, SignedIn } from "@ambar/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Fragment, useRef, useState, type ComponentType, type ReactNode } from "react";
 
-import { DEVELOP_FROM, DEVELOP_TO, EASE } from "../lib/motion.ts";
+import { DEVELOP_FROM, DEVELOP_FROM_DARK, DEVELOP_TO, EASE } from "../lib/motion.ts";
+import { isDarkDocument } from "../lib/theme.ts";
 import { wait } from "../lib/wait.ts";
 import { KeepFlow, type AuthMode, type TitleProps } from "../screens/keep-flow/keep-flow.tsx";
 import { Dropzone } from "./dropzone.tsx";
@@ -34,6 +35,8 @@ const WORD_DURATION_S = 1.6;
 const AFTER_TITLE_S = TITLE_DELAY_S + TITLE.length * WORD_STAGGER_S + 0.6;
 
 const BACKDROP_OPACITY = 0.32;
+
+const BACKDROP_OPACITY_DARK = 0.2;
 
 /** Fully closed, the new mode paints behind the shutter before it opens. */
 const SWITCH_HOLD_MS = 120;
@@ -190,6 +193,8 @@ function DefaultHeading({ ref, children, ...props }: TitleProps) {
 
 /** Sign up starts with the moment: title develops word by word, then the dropzone. Optional. */
 function DropStep({ Title = DefaultHeading, Description, reduceMotion, onFile, onSkip }: DropStepProps) {
+  const developFrom = isDarkDocument() ? DEVELOP_FROM_DARK : DEVELOP_FROM;
+
   return (
     <>
       <div className="relative flex flex-col gap-3">
@@ -201,7 +206,7 @@ function DropStep({ Title = DefaultHeading, Description, reduceMotion, onFile, o
               {index > 0 && " "}
               <motion.span
                 className="inline-block"
-                initial={reduceMotion ? false : { opacity: 0, filter: DEVELOP_FROM }}
+                initial={reduceMotion ? false : { opacity: 0, filter: developFrom }}
                 animate={{ opacity: 1, filter: DEVELOP_TO }}
                 transition={{ duration: WORD_DURATION_S, ease: EASE.develop, delay: TITLE_DELAY_S + index * WORD_STAGGER_S }}
               >
@@ -247,6 +252,7 @@ type BackdropProps = {
 /** Develops only once loaded, so a slow network never "develops" an empty box. */
 function Backdrop({ src, reduceMotion }: BackdropProps) {
   const [loaded, setLoaded] = useState(false);
+  const dark = isDarkDocument();
 
   return (
     <motion.img
@@ -256,9 +262,9 @@ function Backdrop({ src, reduceMotion }: BackdropProps) {
       decoding="async"
       onLoad={() => setLoaded(true)}
       // Top of the flow pane, bleeding to its edges, fading out before the description for legibility.
-      className="pointer-events-none absolute inset-x-0 top-0 h-48 w-full max-w-none object-cover [mask-image:linear-gradient(to_bottom,black_20%,transparent)] sm:h-52"
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: DEVELOP_FROM }}
-      animate={loaded ? { opacity: BACKDROP_OPACITY, filter: DEVELOP_TO } : undefined}
+      className="pointer-events-none absolute inset-x-0 top-0 h-48 w-full max-w-none object-cover [mask-image:linear-gradient(to_bottom,black_20%,transparent)] sm:h-52 dark:brightness-75"
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: dark ? DEVELOP_FROM_DARK : DEVELOP_FROM }}
+      animate={loaded ? { opacity: dark ? BACKDROP_OPACITY_DARK : BACKDROP_OPACITY, filter: DEVELOP_TO } : undefined}
       exit={{ opacity: 0, transition: { duration: 0.12, ease: EASE.outSoft } }}
       transition={reduceMotion ? { duration: 0 } : { duration: 2.4, ease: EASE.develop }}
     />

@@ -13,6 +13,8 @@ export const MenuTrigger = Menu.Trigger;
 
 export const MenuGroup = Menu.Group;
 
+export const MenuRadioGroup = Menu.RadioGroup;
+
 /** Where the popup mounts. Pass the landmark the trigger lives in (e.g. the header), so the open menu
  * stays inside it for assistive tech; without it, the popup mounts on <body>. */
 export type MenuContainer = RefObject<HTMLElement | null>;
@@ -31,8 +33,8 @@ export function MenuContent({ children, container, align = "start", className }:
         <Menu.Popup
           className={cn(
             "min-w-60 origin-(--transform-origin) rounded-2xl border border-border bg-popover/95 p-1.5 text-popover-foreground outline-hidden",
-            "shadow-[0_0_0_1px_rgb(20_20_20/0.03),0_2px_4px_rgb(20_20_20/0.06),0_12px_32px_rgb(20_20_20/0.1)] dark:shadow-[0_12px_32px_rgb(0_0_0/0.4)]",
-            "supports-[backdrop-filter]:bg-popover/85 supports-[backdrop-filter]:backdrop-blur-xl",
+            "shadow-[0_0_0_1px_rgb(20_20_20/0.03),0_2px_4px_rgb(20_20_20/0.06),0_12px_32px_rgb(20_20_20/0.1)] dark:border-foreground/12 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.45),0_12px_32px_rgb(0_0_0/0.55),inset_0_1px_0_rgb(255_255_255/0.08)]",
+            "supports-[backdrop-filter]:bg-popover/85 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150",
             "transition-[opacity,scale] duration-150 ease-out-soft motion-reduce:transition-none",
             "data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             className,
@@ -46,7 +48,7 @@ export function MenuContent({ children, container, align = "start", className }:
 }
 
 const ITEM =
-  "flex cursor-default items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden select-none data-highlighted:bg-muted data-disabled:cursor-not-allowed [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex cursor-default items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden select-none data-highlighted:bg-foreground/6 data-disabled:cursor-not-allowed dark:data-highlighted:bg-foreground/10 [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof Menu.Item>) {
   return <Menu.Item className={cn(ITEM, className)} {...props} />;
@@ -63,6 +65,19 @@ export function MenuCheckboxItem({ className, children, ...props }: ComponentPro
       </span>
       {children}
     </Menu.CheckboxItem>
+  );
+}
+
+export function MenuRadioItem({ className, children, ...props }: ComponentProps<typeof Menu.RadioItem>) {
+  return (
+    <Menu.RadioItem className={cn(ITEM, "justify-between data-disabled:opacity-55", className)} {...props}>
+      <span className="flex items-center gap-3">{children}</span>
+      <span className="grid size-4 shrink-0 place-items-center">
+        <Menu.RadioItemIndicator>
+          <CheckIcon weight="bold" aria-hidden className="text-link" />
+        </Menu.RadioItemIndicator>
+      </span>
+    </Menu.RadioItem>
   );
 }
 

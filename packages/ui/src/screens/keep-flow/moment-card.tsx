@@ -62,14 +62,14 @@ function StatusIcon({ status }: { status: MomentStatus }) {
   }
 
   if (status === "failed") {
-    return <WarningCircleIcon weight="bold" aria-hidden className="size-4 text-destructive" />;
+    return <WarningCircleIcon weight="bold" aria-hidden className="size-4 text-destructive-text" />;
   }
 
   // A small dot: leaf when it's moving, muted while it waits.
   return (
     <span
       aria-hidden
-      className={cn("size-2 rounded-full", status === "keeping" ? "animate-pulse bg-leaf motion-reduce:animate-none" : "bg-sky")}
+      className={cn("size-2 rounded-full", status === "keeping" ? "animate-pulse bg-link motion-reduce:animate-none" : "bg-sky dark:bg-muted-foreground/50")}
     />
   );
 }

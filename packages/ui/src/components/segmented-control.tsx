@@ -49,7 +49,7 @@ export function SegmentedControl({ options, label, defaultValue, value: controll
       onValueChange={change}
       aria-label={label}
       data-slot="segmented-control"
-      className={cn("inline-flex gap-1 rounded-xl p-1 text-sm font-medium", WELL)}
+      className={cn("inline-flex w-fit gap-1 rounded-xl p-1 text-sm font-medium", WELL)}
     >
       {options.map((option) => {
         const icon = icons?.[option];

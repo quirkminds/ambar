@@ -1,9 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from "react";
 
-import { applyTheme, readThemePreference, writeThemePreference, type ThemePreference } from "../lib/theme.ts";
+import {
+  applyTheme,
+  prefersDark,
+  readThemePreference,
+  resolveTheme,
+  THEME_CHANGE_EVENT,
+  THEME_STORAGE_KEY,
+  writeThemePreference,
+  type ResolvedTheme,
+  type ThemePreference,
+} from "../lib/theme.ts";
 
 type ThemeContextValue = {
   preference: ThemePreference;
+  resolvedTheme: ResolvedTheme;
   setPreference: (preference: ThemePreference) => void;
 };
 
@@ -11,45 +22,72 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(readThemePreference);
+  const [systemDark, setSystemDark] = useState<boolean>(prefersDark);
+  const resolvedTheme = resolveTheme(preference, systemDark);
 
   const setPreference = useCallback((next: ThemePreference) => {
-    writeThemePreference(next);
-    applyTheme(next);
-
     setPreferenceState(next);
+    applyTheme(next);
+    writeThemePreference(next);
   }, []);
 
+  const syncFromStorage = useEffectEvent(() => {
+    const next = readThemePreference();
+    const dark = prefersDark();
+
+    setPreferenceState(next);
+    setSystemDark(dark);
+    applyTheme(next, dark);
+  });
+
+  const syncFromSystem = useEffectEvent((dark: boolean) => {
+    setSystemDark(dark);
+    applyTheme(preference, dark);
+  });
+
   useEffect(() => {
-    applyTheme(preference);
+    applyTheme(preference, systemDark);
+  }, [preference, systemDark]);
 
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
+  useEffect(() => {
+    let query: MediaQueryList | null = null;
 
-    const onSystemChange = () => {
-      if (preference === "system") {
-        applyTheme("system", query.matches);
+    try {
+      query = window.matchMedia("(prefers-color-scheme: dark)");
+    } catch {
+      return;
+    }
+
+    const onSystemChange = (event: MediaQueryListEvent) => syncFromSystem(event.matches);
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        syncFromStorage();
       }
     };
 
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === "ambar.theme") {
-        const next = readThemePreference();
+    const onSameTabChange = () => syncFromStorage();
 
-        setPreferenceState(next);
-        applyTheme(next, query.matches);
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        syncFromStorage();
       }
     };
 
     query.addEventListener("change", onSystemChange);
-
     window.addEventListener("storage", onStorage);
+    window.addEventListener(THEME_CHANGE_EVENT, onSameTabChange);
+    window.addEventListener("pageshow", onPageShow);
 
     return () => {
       query.removeEventListener("change", onSystemChange);
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener(THEME_CHANGE_EVENT, onSameTabChange);
+      window.removeEventListener("pageshow", onPageShow);
     };
-  }, [preference]);
+  }, []);
 
-  const value = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
+  const value = useMemo(() => ({ preference, resolvedTheme, setPreference }), [preference, resolvedTheme, setPreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

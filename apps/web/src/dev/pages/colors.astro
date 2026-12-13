@@ -6,10 +6,10 @@ import DevLayout from "../components/dev-layout.astro";
 import Specimen from "../components/specimen.astro";
 
 const swatches = [
-  { name: "ink", hex: "#141414", swatch: "bg-ink text-cloud", role: "Primary. Text and primary button (18.4:1 on cloud)." },
+  { name: "ink", hex: "#141414", swatch: "border-b bg-ink text-cloud", role: "Primary. Text and primary button (18.4:1 on cloud)." },
   { name: "cloud", hex: "#ffffff", swatch: "border-b bg-cloud text-ink", role: "Primary. Background and cards." },
   { name: "sky", hex: "#93bbcb", swatch: "bg-sky text-ink", role: "Secondary, from the frames. Fills and tints with ink text (9:1). Never text." },
-  { name: "leaf", hex: "#537234", swatch: "bg-leaf text-cloud", role: "Secondary, from the frames. Text accents, links, focus, fills with cloud text (5.5:1)." },
+  { name: "leaf", hex: "#537234", swatch: "bg-leaf text-cloud", role: "Secondary, from the frames. Text accents, links, focus, fills with cloud text (5.5:1); leaf-light (#8cb761) on dark." },
 ];
 
 const photos = [
@@ -46,14 +46,14 @@ const photos = [
     title="Hierarchy"
     description="Primary is ink on cloud. Sky for soft fills, leaf for words and links."
   >
-    <div class="flex flex-wrap items-center gap-3 rounded-2xl border p-6">
+    <div class="light flex flex-wrap items-center gap-3 rounded-2xl border bg-background p-6 text-foreground">
       <a href="#" class={buttonVariants()}>Keep a moment</a>
       <a href="#" class={buttonVariants({ tone: "cloud" })}>Browse</a>
       <a href="#" class={buttonVariants({ tone: "sky" })}>Share</a>
       <span class="rounded-full bg-sky px-2.5 py-1 text-xs font-medium text-ink">Shared</span>
       <a href="#" class="text-sm font-medium text-link underline-offset-4 hover:underline">View all moments</a>
     </div>
-    <div class="flex flex-col gap-2 rounded-2xl border bg-card p-6">
+    <div class="light flex flex-col gap-2 rounded-2xl border bg-card p-6 text-card-foreground">
       <h3 class="text-lg">A cloud section</h3>
       <p class="text-sm text-muted-foreground">Separated by its border on cloud.</p>
     </div>
@@ -65,7 +65,7 @@ const photos = [
   >
     {
       photos.map((photo, index) => (
-        <article class="flex flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground">
+        <article class="light flex flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground">
           <img src={photo.src} alt={photo.alt} class="aspect-4/3 w-full rounded-xl object-cover" />
           <div class="flex items-center justify-between gap-4">
             <div class="flex flex-col">
@@ -85,8 +85,11 @@ const photos = [
     title="Photo straight on cloud"
     description="Without a card. The darkest leaves are high contrast against cloud, so the photo never dissolves."
   >
-    <img src={photos[0]?.src} alt={photos[0]?.alt} class="aspect-3/4 w-full rounded-xl object-cover" />
-    <div class="dark flex flex-col gap-3 rounded-2xl bg-background p-6">
+    <div class="light flex flex-col gap-3 rounded-2xl border bg-background p-6 text-foreground">
+      <span class="text-xs font-medium tracking-widest text-muted-foreground uppercase">cloud</span>
+      <img src={photos[0]?.src} alt={photos[0]?.alt} class="aspect-3/4 w-full rounded-xl object-cover" />
+    </div>
+    <div class="dark flex flex-col gap-3 rounded-2xl border bg-background p-6 text-foreground">
       <span class="text-xs font-medium tracking-widest text-muted-foreground uppercase">ink · dark mode</span>
       <img src={photos[0]?.src} alt={photos[0]?.alt} class="aspect-3/4 w-full rounded-xl object-cover" />
     </div>

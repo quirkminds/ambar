@@ -182,7 +182,7 @@ function MomentScreen({
           {content.kind}
         </div>
         {content.kind === "Link" && !phone && (
-          <p className="text-[clamp(0.4375rem,2cqw,0.625rem)] font-medium tracking-[0.14em] text-link uppercase">
+          <p className="text-[clamp(0.4375rem,2cqw,0.625rem)] font-medium tracking-[0.14em] text-leaf uppercase">
             Field notes
           </p>
         )}
@@ -248,7 +248,7 @@ function Fragment({
     <div
       aria-hidden
       className={cn(
-        "absolute z-10 w-[27%] rounded-2xl border border-ink/5 bg-cloud p-2 text-ink shadow-[0_12px_40px_-20px_var(--color-ink)] transition-[translate,opacity] duration-1000 ease-settle motion-reduce:transition-none sm:w-[23%] sm:p-3",
+        "absolute z-10 w-[27%] rounded-2xl border border-ink/5 bg-cloud p-2 text-ink shadow-[0_12px_40px_-20px_var(--color-ink)] transition-[translate,opacity] duration-1000 ease-settle motion-reduce:transition-none sm:w-[23%] sm:p-3 dark:border-cloud/15 dark:shadow-[0_12px_40px_-16px_rgb(0_0_0/0.65)]",
         index === 0
           ? "top-[57%] left-[7%] -rotate-8 sm:top-[14%] sm:left-[6%]"
           : "top-[57%] left-[34%] rotate-6 sm:top-[58%] sm:left-[7%]",
@@ -426,7 +426,7 @@ function HeroScene({ treatment }: { treatment: HeroTreatment }) {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute top-[16%] left-[30%] aspect-square w-[54%] rounded-full border border-leaf/10 sm:left-[30%] sm:w-[42%]"
+          className="pointer-events-none absolute top-[16%] left-[30%] aspect-square w-[54%] rounded-full border border-link/15 sm:left-[30%] sm:w-[42%]"
         />
         {others.map((item, index) => (
           <Fragment
@@ -499,7 +499,7 @@ function HeroScene({ treatment }: { treatment: HeroTreatment }) {
           <span
             className={cn(
               "rounded-full px-3 py-1.5",
-              phase === "find" ? "bg-ink text-cloud" : "text-muted-foreground",
+              phase === "find" ? "bg-primary text-primary-foreground" : "text-muted-foreground",
             )}
           >
             Find it.
@@ -598,7 +598,7 @@ export function HeroLab({ continueHref, backdropSrc, apiUrl }: HeroProps) {
       <section
         className={cn(
           "overflow-hidden rounded-[2rem] border bg-background px-3 pt-12 pb-8 text-foreground sm:px-6 sm:pt-16 sm:pb-10",
-          surface === "Ink" && "dark",
+          surface === "Ink" ? "dark" : "light",
         )}
         aria-label="Hero concept preview"
         data-hero-treatment={treatment}

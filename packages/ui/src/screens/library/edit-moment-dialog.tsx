@@ -18,8 +18,8 @@ export function EditMomentDialog({ moment, open, onOpenChange, returnFocus }: Ed
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-60 bg-ink/40 transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup finalFocus={returnFocus} className="fixed top-1/2 left-1/2 z-60 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-background p-6 text-foreground outline-hidden">
+        <Dialog.Backdrop className="fixed inset-0 z-60 bg-ink/40 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/70" />
+        <Dialog.Popup finalFocus={returnFocus} className="fixed top-1/2 left-1/2 z-60 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border/80 bg-popover p-6 text-foreground shadow-[0_24px_64px_rgb(20_20_20/0.2)] outline-hidden dark:border-foreground/12 dark:shadow-[0_24px_64px_rgb(0_0_0/0.7)]">
           <Dialog.Title className="text-xl tracking-tight">Edit title</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">Give this moment a name you will remember.</Dialog.Description>
           <EditTitleForm moment={moment} onDone={() => onOpenChange(false)} />
@@ -80,7 +80,7 @@ function EditTitleForm({ moment, onDone }: { moment: Moment; onDone: () => void 
           aria-describedby={`${id}-error`}
           className="h-11"
         />
-        <p id={`${id}-error`} aria-live="polite" className="min-h-5 text-sm text-destructive">
+        <p id={`${id}-error`} aria-live="polite" className="min-h-5 text-sm text-destructive-text">
           {error}
         </p>
       </div>

@@ -63,7 +63,7 @@ const copyButton: HastElement = {
     element("span", { className: ["grid"] }, [
       text("Copy", classes(LAYER, "in-data-copied:opacity-0 in-data-failed:opacity-0")),
       text("Copied", classes(LAYER, "text-link opacity-0 in-data-copied:opacity-100")),
-      text("Couldn't copy", classes(LAYER, "text-destructive opacity-0 in-data-failed:opacity-100")),
+      text("Couldn't copy", classes(LAYER, "text-destructive-text opacity-0 in-data-failed:opacity-100")),
     ]),
   ],
 };

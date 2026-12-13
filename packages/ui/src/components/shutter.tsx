@@ -10,10 +10,10 @@ import { cn } from "../lib/utils.ts";
 
 // Colors and delays written out in full so Tailwind can see every class.
 const SLATS = [
-  "bg-ink delay-0",
+  "bg-ink delay-0 dark:bg-[#0a0a0a] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
   "bg-leaf delay-[40ms]",
   "bg-sky delay-[80ms]",
-  "bg-ink delay-[120ms]",
+  "bg-ink delay-[120ms] dark:bg-[#0a0a0a] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
   "bg-leaf delay-[160ms]",
   "bg-sky delay-[200ms]",
 ];

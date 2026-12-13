@@ -1,11 +1,13 @@
 import { GetAmbarMenu } from "@ambar/ui/components/get-ambar-menu";
 import { IRIS_ENTRY, Iris, isIrisEntry } from "@ambar/ui/components/iris";
+import { ThemeMenuControl } from "@ambar/ui/components/theme-menu";
 import { ToastProvider, Toaster } from "@ambar/ui/components/toaster";
 import { UserMenu } from "@ambar/ui/components/user-menu";
 import { APP_FRAME, PILL_BRAND, PILL_HEADER, PILL_HEADER_WRAP, PILL_LINK } from "@ambar/ui/lib/layout";
 import { useAutoHide } from "@ambar/ui/lib/auto-hide";
 import { createMockLibrary } from "@ambar/ui/lib/library-mock";
 import { useSession } from "@ambar/ui/lib/session";
+import { withThemeParam } from "@ambar/ui/lib/theme";
 import { cn } from "@ambar/ui/lib/utils";
 import { LibraryProvider } from "@ambar/ui/screens/library/library-context";
 import { useSearchShortcut } from "@ambar/ui/screens/library/search-palette";
@@ -35,25 +37,30 @@ export function AppLayout() {
   const { hidden, ref: header } = useAutoHide({ idleMs: fullBleed ? 2500 : undefined });
   const [searching, setSearching] = useState(false);
 
-  useSearchShortcut(useCallback(() => setSearching(true), []));
   // Read once here; /login calls refresh() after signing in, sign out updates it directly. Which routes
   // need it is the router's call (RequireSession), not this layout's.
   const { session, failed, refresh, signOut } = useSession(apiUrl);
+
+  useSearchShortcut(
+    useCallback(() => {
+      if (session) {
+        setSearching(true);
+      }
+    }, [session]),
+  );
   // Mock data and a simulated agent until the API serves the library; same contract as the real client.
   const [library] = useState(createMockLibrary);
 
   // Signed out, back to the public site (replacing this page, so Back doesn't return to the library).
   async function signOutAndLeave() {
     await signOut();
-    window.location.replace(siteUrl);
+    window.location.replace(withThemeParam(siteUrl));
   }
 
-  // The first route is rendered: swap the static cover for the Iris (identical first frame) and open it.
+  // The first route is rendered: clear the pre-JS cover cleanly on every entry path.
   useEffect(() => {
-    if (arrivingThroughIris()) {
-      document.getElementById("iris-cover")?.remove();
-      delete document.documentElement.dataset.entry;
-    }
+    document.getElementById("iris-cover")?.remove();
+    delete document.documentElement.dataset.entry;
   }, []);
 
   function opened() {
@@ -100,23 +107,28 @@ export function AppLayout() {
               <Link to="/" className={cn(PILL_BRAND, "mr-0 sm:mr-3")}>
                 Ambar
               </Link>
-              <nav aria-label="Sections" className="flex text-sm">
-                <Section to="/" end icon={<ImagesIcon weight="bold" />}>
-                  Moments
-                </Section>
-                <Section to="/collections" icon={<FoldersIcon weight="bold" />}>
-                  Collections
-                </Section>
-                <Section to="/canvas" icon={<FrameCornersIcon weight="bold" />}>
-                  Canvas
-                </Section>
-              </nav>
-              <button type="button" onClick={() => setSearching(true)} className={cn(PILL_LINK, "flex items-center gap-2 px-2 sm:px-3.5")}>
-                <MagnifyingGlassIcon weight="bold" aria-hidden className="size-4" />
-                <span className="sr-only">Search</span>
-                {/* Visible shortcut, part of the name: "Search ⌘K". */}
-                <kbd className="hidden rounded-md border px-1.5 font-sans text-xs md:inline">⌘K</kbd>
-              </button>
+              {session && (
+                <>
+                  <nav aria-label="Sections" className="flex text-sm">
+                    <Section to="/" end icon={<ImagesIcon weight="bold" />}>
+                      Moments
+                    </Section>
+                    <Section to="/collections" icon={<FoldersIcon weight="bold" />}>
+                      Collections
+                    </Section>
+                    <Section to="/canvas" icon={<FrameCornersIcon weight="bold" />}>
+                      Canvas
+                    </Section>
+                  </nav>
+                  <button type="button" onClick={() => setSearching(true)} className={cn(PILL_LINK, "flex items-center gap-2 px-2 sm:px-3.5")}>
+                    <MagnifyingGlassIcon weight="bold" aria-hidden className="size-4" />
+                    <span className="sr-only">Search</span>
+                    {/* Visible shortcut, part of the name: "Search ⌘K". */}
+                    <kbd className="hidden rounded-md border border-border bg-well px-1.5 font-sans text-xs text-muted-foreground md:inline">⌘K</kbd>
+                  </button>
+                </>
+              )}
+              <ThemeMenuControl container={header} />
               {session && <GetAmbarMenu container={header} />}
             </div>
           </header>

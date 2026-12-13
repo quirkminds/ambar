@@ -54,7 +54,7 @@ export function BannerDownload({ targetId }: BannerDownloadProps) {
       </Button>
       <span className="text-sm text-muted-foreground">1600 × 600 px</span>
       {error && (
-        <output className="w-full text-sm text-destructive">
+        <output className="w-full text-sm text-destructive-text">
           The banner could not be downloaded. Please try again.
         </output>
       )}

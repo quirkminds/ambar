@@ -8,7 +8,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { DEVELOP_FROM, DEVELOP_TO, EASE } from "../lib/motion.ts";
+import { DEVELOP_FROM_DARK, DEVELOP_TO, EASE } from "../lib/motion.ts";
 import { wait } from "../lib/wait.ts";
 import { Iris, irisOriginOf, type IrisOrigin } from "./iris.tsx";
 import { Mark } from "./mark.tsx";
@@ -97,7 +97,7 @@ function Connecting({ provider }: { provider: Provider }) {
       >
         <motion.div
           className="size-24 p-3"
-          initial={{ opacity: 0, filter: DEVELOP_FROM }}
+          initial={{ opacity: 0, filter: DEVELOP_FROM_DARK }}
           animate={{ opacity: 1, filter: DEVELOP_TO }}
           transition={{ duration: 0.6, ease: EASE.develop }}
         >

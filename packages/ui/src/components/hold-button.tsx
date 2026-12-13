@@ -3,7 +3,7 @@ import { cn } from "../lib/utils.ts";
 import { CheckIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 
-import { RAISED_LIGHT } from "../lib/tactile.ts";
+import { RAISED_SURFACE } from "../lib/tactile.ts";
 
 type HoldButtonProps = Omit<ComponentProps<"button">, "children"> & {
   label?: string;
@@ -103,15 +103,15 @@ export function HoldButton({
       // aria-disabled instead of disabled: a disabled button drops keyboard focus.
       aria-disabled={done || undefined}
       className={cn(
-        "relative flex h-10 w-48 touch-none items-center justify-center overflow-hidden rounded-xl bg-cloud text-sm font-medium outline-hidden select-none dark:bg-secondary dark:text-foreground",
-        RAISED_LIGHT,
+        "relative flex h-10 w-48 touch-none items-center justify-center overflow-hidden rounded-xl bg-cloud text-sm font-medium outline-hidden select-none dark:bg-secondary",
+        RAISED_SURFACE,
         "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
         !done && "cursor-pointer",
         className,
       )}
       {...props}
     >
-      <span className="flex items-center gap-2 text-destructive">
+      <span className="flex items-center gap-2 text-destructive-text">
         <TrashIcon weight="bold" aria-hidden />
         {label}
       </span>

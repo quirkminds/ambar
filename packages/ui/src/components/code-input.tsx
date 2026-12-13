@@ -36,7 +36,7 @@ export function CodeInput({ value, onChange, onComplete, label, invalid = false,
   }
 
   return (
-    <div className="relative w-fit" data-slot="code-input" data-invalid={invalid || undefined}>
+    <div className="relative w-full max-w-[19rem]" data-slot="code-input" data-invalid={invalid || undefined}>
       <input
         id={id}
         value={value}
@@ -58,17 +58,17 @@ export function CodeInput({ value, onChange, onComplete, label, invalid = false,
         spellCheck={false}
         className="absolute inset-0 z-10 w-full cursor-text bg-transparent disabled:cursor-not-allowed text-transparent caret-transparent outline-hidden selection:bg-transparent"
       />
-      <div aria-hidden className="flex gap-2">
+      <div aria-hidden className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {cells.map((digit, index) => (
           <span
             // Positions are the identity of the cells.
             key={`cell-${index}`}
             className={cn(
-              "grid h-14 w-11 place-items-center rounded-xl border bg-card font-heading text-2xl font-bold tabular-nums",
+              "grid h-13 w-full place-items-center rounded-xl border border-input bg-card font-heading text-2xl font-bold tabular-nums sm:h-14",
               "transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
               // The cell where the next digit goes shows focus while the input is focused.
-              focused && index === Math.min(value.length, CODE_LENGTH - 1) && "border-ring ring-2 ring-ring/40",
-              invalid && "border-destructive",
+              focused && index === Math.min(value.length, CODE_LENGTH - 1) && (invalid ? "border-destructive-text ring-2 ring-destructive-text/40" : "border-ring ring-2 ring-ring/40"),
+              invalid && "border-destructive-text",
               busy && "opacity-60",
               disabled && "opacity-40",
             )}
