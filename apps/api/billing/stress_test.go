@@ -41,11 +41,7 @@ func TestBillingStress(t *testing.T) {
 		}
 	}()
 	for range 16 {
-		var id string
-		if err := db.QueryRow(ctx, "INSERT INTO users(email) VALUES(gen_random_uuid()::text || '@example.com') RETURNING id").Scan(&id); err != nil {
-			t.Fatal(err)
-		}
-		users = append(users, id)
+		users = append(users, insertBillingTestUser(ctx, t, db))
 	}
 	var customers, checkouts atomic.Int32
 	var phase atomic.Value

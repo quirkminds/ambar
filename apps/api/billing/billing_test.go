@@ -58,10 +58,7 @@ func TestSubscriptionLifecycle(t *testing.T) {
 	if err := migrations.Up(ctx, db); err != nil {
 		t.Fatal(err)
 	}
-	var user string
-	if err := db.QueryRow(ctx, "INSERT INTO users(email) VALUES(gen_random_uuid()::text || '@example.com') RETURNING id").Scan(&user); err != nil {
-		t.Fatal(err)
-	}
+	user := insertBillingTestUser(ctx, t, db)
 	defer db.Exec(ctx, "DELETE FROM users WHERE id=$1", user)
 	const customer = "cus_billing_fixture"
 	var subscriptions atomic.Value

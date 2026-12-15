@@ -44,8 +44,7 @@ func TestRecovery(t *testing.T) {
 		}
 	}
 	check(migrations.Up(ctx, db))
-	var user string
-	check(db.QueryRow(ctx, "INSERT INTO users(email) VALUES(gen_random_uuid()::text || '@example.com') RETURNING id").Scan(&user))
+	user := insertBillingTestUser(ctx, t, db)
 	defer db.Exec(ctx, "DELETE FROM users WHERE id=$1", user)
 	executeSQL := func(sql string) { t.Helper(); _, err := db.Exec(ctx, sql, user); check(err) }
 	var customers, posts, reads atomic.Int32
