@@ -27,9 +27,9 @@ type pinger interface {
 
 // api holds what the handlers need. Built once in main.
 type api struct {
-	logger *slog.Logger
-	db     pinger
-	auth   *auth.Service
+	logger  *slog.Logger
+	db      pinger
+	auth    *auth.Service
 	billing *billing.Service
 	// uploads is nil when storage isn't configured (development only); its routes then answer 503.
 	uploads        *uploads.Service

@@ -127,7 +127,9 @@ func run(ctx context.Context, getenv func(string) string) error {
 	}
 
 	payments, err := billing.New(db, strings.TrimSuffix(appURL, "/"), getenv("STRIPE_SECRET_KEY"), getenv("STRIPE_WEBHOOK_SECRET"), getenv("STRIPE_PRICE_PLUS_MONTHLY"))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 
 	authService := auth.NewService(db, mailer, secret, appURL)
 
@@ -137,7 +139,9 @@ func run(ctx context.Context, getenv func(string) string) error {
 	}
 
 	go cleanupLoop(ctx, authService, uploadService)
-	if payments != nil { go payments.Run(ctx) }
+	if payments != nil {
+		go payments.Run(ctx)
+	}
 
 	// Workers stop with ctx; run waits for them before closing the pool.
 	workersDone := make(chan struct{})
