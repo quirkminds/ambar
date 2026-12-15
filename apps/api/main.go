@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -27,14 +28,49 @@ import (
 )
 
 func main() {
-	// Local overrides for development (gitignored). Never overrides variables already set, and does
-	// nothing on the VPS, where the service environment holds the configuration.
+	migrate := flag.Bool("migrate", false, "apply database migrations and exit")
+	flag.Parse()
+
+	// The service environment takes precedence over local development settings.
 	_ = godotenv.Load(".env.local")
 
-	if err := run(context.Background(), os.Getenv); err != nil {
+	var err error
+	if *migrate {
+		err = migrateDatabase()
+	} else {
+		err = run(context.Background(), os.Getenv)
+	}
+	if err != nil {
 		slog.Error("api stopped", "err", err)
 		os.Exit(1)
 	}
+}
+
+func migrateDatabase() error {
+	env, err := requireEnv(os.Getenv, "DATABASE_URL")
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	db, err := openDatabase(ctx, env["DATABASE_URL"])
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	return migrations.Up(ctx, db)
+}
+
+func openDatabase(ctx context.Context, url string) (*pgxpool.Pool, error) {
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		// The parse error can echo the URL, password included.
+		return nil, errors.New("DATABASE_URL is not a valid connection string")
+	}
+	return db, nil
 }
 
 func run(ctx context.Context, getenv func(string) string) error {
@@ -79,11 +115,9 @@ func run(ctx context.Context, getenv func(string) string) error {
 		return err
 	}
 
-	// The pool connects lazily: the API starts even if Postgres is down, and /healthz reports it.
-	db, err := pgxpool.New(ctx, databaseURL)
+	db, err := openDatabase(ctx, databaseURL)
 	if err != nil {
-		// Not wrapped: the parse error can echo the URL, password included.
-		return errors.New("DATABASE_URL is not a valid connection string")
+		return err
 	}
 	defer db.Close()
 

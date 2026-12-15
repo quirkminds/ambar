@@ -85,7 +85,7 @@ const { previous, next } = docNeighbours(docs, activeId);
             <h1 class="font-heading text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
           </div>
           <article
-            data-docs-content
+            data-docs-content={activeId}
             class:list={[
               "min-w-0 text-[0.96rem] leading-7 text-foreground/85",
               "[&_a]:font-medium [&_a]:text-sky-deep [&_a]:underline [&_a]:decoration-sky-deep/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-sky-deep dark:[&_a]:text-sky dark:[&_a]:decoration-sky/40 dark:[&_a:hover]:decoration-sky",

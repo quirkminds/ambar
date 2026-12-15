@@ -58,7 +58,7 @@ Files are capped at 100 MB and clips at 30 seconds (the client already enforces 
 
 ## Processing
 
-Built for photos (`apps/api/photos`, `apps/api/uploads/process.go`). There is no queue: after `:complete` the upload is `uploaded`, and two workers inside the API lease it from Postgres (`FOR UPDATE SKIP LOCKED`, `lease_until` five minutes ahead, `attempts` + 1). `:complete` wakes a worker; idle ones also look every 5 seconds. No transaction stays open while a photo is processed. If a worker dies, its lease runs out and another takes the upload again; only the lease holder can record a result.
+Built for photos (`apps/api/photos`, `apps/api/uploads/process.go`). Each kind of file has a processor (`apps/api/uploads/processor.go`): it checks the real type, reads the dimensions and writes the files to keep. Everything else in these steps is shared, so a new kind means a new processor registered for its content types, and `createUploads` accepts exactly the types registered there. There is no queue: after `:complete` the upload is `uploaded`, and two workers inside the API lease it from Postgres (`FOR UPDATE SKIP LOCKED`, `lease_until` five minutes ahead, `attempts` + 1). `:complete` wakes a worker; idle ones also look every 5 seconds. No transaction stays open while a photo is processed. If a worker dies, its lease runs out and another takes the upload again; only the lease holder can record a result.
 
 For each upload, processing does this:
 1. Downloads `incoming/{uploadId}` (never more than the declared size, plus one byte to tell), recomputing the SHA-256, and reads the real type from the first bytes. Any difference: `upload-mismatch`.
@@ -68,13 +68,15 @@ For each upload, processing does this:
    - **JPEG:** drops every APP segment but APP0 (JFIF), APP2 ICC profiles and APP14 (Adobe), plus comments, and anything after the end of the picture (motion photos, vendor trailers).
    - **PNG:** drops `tEXt`, `zTXt`, `iTXt` and `tIME`, and anything after `IEND`.
    - **WebP:** drops the `EXIF` and `XMP ` chunks and fixes the `VP8X` flags and RIFF size.
-   - **HEIC:** overwrites the Exif and XMP items in place with empty ones of the same length, so the box offsets stay valid. Only items stored in the file itself (`iloc` construction method 0) are supported; anything else is `unreadable-file` rather than kept with its metadata.
+   - **HEIC:** overwrites the Exif and XMP items in place with empty ones of the same length, so the box offsets stay valid. Only items stored in the file itself (`iloc` construction method 0), whole inside an `mdat` box, are supported; anything else (items over the file's own boxes, past its end, overlapping, or with field sizes the spec doesn't allow) is `unreadable-file` rather than kept with its metadata.
    - Orientation is kept (JPEG, PNG and WebP as an EXIF block with that tag alone; HEIC in `irot`/`imir`), so photos are never shown sideways. ICC profiles are kept, so colors don't change.
 5. Makes the copies to be shown with `vipsthumbnail` (which re-encodes, fine for copies): WebP at 480 and 1200 px, turned the right way up, with no metadata; HEIC also gets a 2560 px `display` copy, because most browsers can't show HEIC. Then stores the clean original and the copies under `vaults/{vaultId}/moments/{momentId}/{variant}`.
 6. In one transaction, with the vault locked: checks again that the uploader can still add to the vault (otherwise `access-revoked`), checks again for a duplicate, creates the moment and its files (or points at the existing one) and marks the upload `ready` with `momentId`.
 7. Deletes `incoming/{uploadId}` and, for a duplicate or a failure, whatever it had written. Best effort; the lifecycle rule is the net.
 
-Failures that retrying can't change (`upload-mismatch`, `unreadable-file`, `access-revoked`) fail the upload at once. Others (storage down, a tool timing out) are retried when the lease runs out; after three attempts the upload fails with `internal`. Every failure releases the reservation.
+Failures that retrying can't change (`upload-mismatch`, `unreadable-file`, `access-revoked`) fail the upload at once. Others (storage down, a tool timing out, a panic in a processor) are retried when the lease runs out; after three attempts the upload fails with `internal`. Every failure releases the reservation. A panic is caught in the worker, so one file can't take the API down.
+
+The byte-level parsers read files anyone can upload, so they are fuzzed (`apps/api/photos/fuzz_test.go`): each strip must succeed on its own output and change nothing the second time, which only holds if the first pass left no metadata. `go test ./photos` replays the seeds and every input saved in `testdata/fuzz`; run one target with `go test -fuzz=FuzzStripHEIF ./photos`. A header's claimed sizes never decide an allocation: memory follows the bytes that are really there.
 
 libvips runs as separate programs (`vips`, `vipsthumbnail`, `vipsheader`), never through a shell, with 60 seconds per call, `VIPS_BLOCK_UNTRUSTED=1` (only its audited loaders) and one thread each, so the API stays a static Go binary. Production refuses to start without them (or without HEIC support); development warns and leaves uploads `uploaded`.
 

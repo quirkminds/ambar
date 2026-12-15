@@ -1,6 +1,10 @@
 # Environment variables
 
-Read by `apps/api/main.go` at startup. There are no built-in addresses, URLs or credentials: in development copy `apps/api/.env.example` to `apps/api/.env.local` (ignored by Git, loaded by `main.go`); on the VPS set them in the service environment. Missing required variables stop the API with a message naming them.
+Use this reference to configure the API. For a first run, follow the [local development guide](../how-to/run-locally.md).
+
+For development, `bun run setup` creates `apps/api/.env.local` from `apps/api/.env.example` if the local file is missing. Variables already set in the process environment take precedence. On the VPS, set the variables in the service environment. If a required variable is missing, the API names it and stops.
+
+## API settings
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
@@ -21,3 +25,7 @@ Read by `apps/api/main.go` at startup. There are no built-in addresses, URLs or 
 | `R2_BUCKET` | production | The bucket for this environment, a non-production one while developing ([Set up media storage](../how-to/set-up-media-storage.md)) |
 
 Keep this table and `.env.example` in step with `main.go`.
+
+## Bitwarden pull
+
+The [team credential pull](../how-to/run-locally.md#pull-team-credentials) reads `BWS_PROJECT_ID` and `BWS_ACCESS_TOKEN` from your shell. In Bitwarden, use the exact variable names from the table for the OAuth provider pairs, `AUTH_SECRET`, `RESEND_API_KEY` and the four R2 settings. Use non-empty values on one line, without double quotes or backslashes.

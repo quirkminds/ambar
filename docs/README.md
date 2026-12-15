@@ -1,6 +1,8 @@
 # Ambar docs
 
-Internal documentation for Ambar, kept next to the code so it changes in the same pull request as the behavior it describes. It follows [Diátaxis](https://diataxis.fr): four kinds of pages, each with one job.
+Start with [Run the project locally](how-to/run-locally.md) to set up Ambar and try the sample library.
+
+These docs live alongside the code. Update them in the same pull request when behavior changes. The folders follow [Diátaxis](https://diataxis.fr).
 
 | Folder | Job | Read it when you want to… |
 | --- | --- | --- |
