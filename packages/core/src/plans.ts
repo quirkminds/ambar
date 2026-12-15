@@ -1,6 +1,6 @@
 /** Plans: one source for the landing pricing and the app settings. Rename plans or change limits here only. */
 
-export type PlanId = "seed" | "leaf";
+export type PlanId = "seed" | "plus";
 
 const GB = 1024 ** 3;
 
@@ -28,17 +28,16 @@ export const plans: Plan[] = [
     monthly: 0,
     storageBytes: 2 * GB,
     storage: storageCopy(2 * GB),
-    readings: "75 readings a month",
+    readings: "300 readings a month",
     moments: "Up to 2,000 moments",
   },
   {
-    id: "leaf",
-    name: "Leaf",
-    monthly: 5,
-    yearly: 48,
-    storageBytes: 25 * GB,
-    storage: storageCopy(25 * GB),
-    readings: "500 readings a month",
+    id: "plus",
+    name: "Plus",
+    monthly: 7.99,
+    storageBytes: 75 * GB,
+    storage: storageCopy(75 * GB),
+    readings: "3,000 readings a month",
     moments: "Unlimited moments",
   },
 ];
