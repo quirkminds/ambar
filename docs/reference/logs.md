@@ -53,3 +53,9 @@ Emails, codes, tokens (including providers' access tokens and authorization code
 ## Later
 
 When there is real traffic, tracing arrives as middleware: `otelhttp` around the router and `otelslog` as the slog handler, which adds `trace_id` and `span_id` to every line without touching the log calls. Not before.
+
+## Billing
+
+Use the request ID, route and status to diagnose a failed redirect or webhook. The API disables Stripe SDK logging to keep customer data, session URLs and signatures out of logs. Check delivery attempts in Stripe Workbench.
+
+A `billing reconciliation failed` warning includes the internal user ID. Repeated warnings for one account require investigation. A `billing sweep failed` warning indicates a batch failure. After a `billing lease release failed` warning the lease expires automatically.

@@ -26,6 +26,8 @@ For development, `bun run setup` creates `apps/api/.env.local` from `apps/api/.e
 
 Keep this table and `.env.example` in step with `main.go`.
 
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PRICE_PLUS_MONTHLY` configure billing. Leave all three empty to disable it; a partial set prevents startup. Use matching test or live values. See [Test Stripe locally](../how-to/test-stripe.md).
+
 ## Bitwarden pull
 
 The [team credential pull](../how-to/run-locally.md#pull-team-credentials) reads `BWS_PROJECT_ID` and `BWS_ACCESS_TOKEN` from your shell. In Bitwarden, use the exact variable names from the table for the OAuth provider pairs, `AUTH_SECRET`, `RESEND_API_KEY` and the four R2 settings. Use non-empty values on one line, without double quotes or backslashes.

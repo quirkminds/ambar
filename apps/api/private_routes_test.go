@@ -12,6 +12,7 @@ import (
 // Routes anyone may call. Every other route must answer 401 without a session, so a new endpoint is
 // private unless it is added here on purpose (routes.go: the authenticated group).
 var publicRoutes = map[string]bool{
+	"POST /v1/billing/webhook":               true,
 	"GET /healthz":                           true,
 	"POST /v1/auth/email":                    true,
 	"POST /v1/auth/email/verify":             true,

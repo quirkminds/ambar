@@ -13,6 +13,11 @@ Base URL: `https://api.ambar.page`. All endpoints under `/v1` are versioned by p
 | `POST /v1/auth/email/verify` | `verifySignIn` | Exchange a code or link token for a session |
 | `GET /v1/auth/session` | `getSession` | Who is signed in |
 | `DELETE /v1/auth/session` | `signOut` | End the session |
+| `GET /v1/billing` | `getBilling` | Read the local plan and subscription state |
+| `POST /v1/billing/refresh` | `refreshBilling` | Recheck the signed-in account after Checkout |
+| `POST /v1/billing/checkout` | `createCheckout` | Open Plus Checkout or manage an existing subscription |
+| `POST /v1/billing/portal` | `createPortal` | Open the linked customer's billing portal |
+| `POST /v1/billing/webhook` | `receiveStripeEvent` | Verify a Stripe event and reconcile local state |
 | `GET /v1/auth/providers` | `listSignInProviders` | List configured OAuth sign-in providers |
 | `GET /v1/auth/oauth/{provider}` | `startProviderSignIn` | Start a browser redirect to Google or GitHub |
 | `GET /v1/auth/oauth/{provider}/callback` | `finishProviderSignIn` | Handle the provider redirect and return to the app |
@@ -43,3 +48,7 @@ Conventions:
 - `/v1` responses are `Cache-Control: no-store`. Browser state-changing requests must use an allowed `Origin`; browser reads also need an allowed origin for CORS.
 
 Lint the file with `bun run lint:openapi`. Validate it against the OpenAPI schema and against the handlers with `bun run test:api`.
+
+## Billing
+
+Seed is the default. Checkout links the signed-in user to a Stripe customer. The API manages subscriptions from signed Stripe webhooks and periodic reconciliation; a browser return cannot grant access. See [Test Stripe locally](../how-to/test-stripe.md) for setup and recovery behavior.
