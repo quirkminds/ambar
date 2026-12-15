@@ -42,7 +42,35 @@ jobs:
       - name: Scan for secrets
         run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
 
-  check:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # Required by the landing build (astro.config env schema); any valid URL works in CI.
+      PUBLIC_APP_URL: http://localhost:5173
+      # Required by the app build (src/env.ts).
+      VITE_SITE_URL: http://localhost:4321
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Astro 7 requires Node >= 22.12; its CLI runs on Node even when started through Bun.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+      - run: bun run --filter '@ambar/{core,ui,web,app}' typecheck
+      - run: bun run lint
+      - run: bun run --filter '@ambar/{web,app}' build
+      - run: bun run --filter @ambar/core test
+
+  api:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -63,18 +91,9 @@ jobs:
 
     env:
       DATABASE_URL: postgres://ambar:ambar@localhost:5432/ambar?sslmode=disable
-      # Required by the landing build (astro.config env schema); any valid URL works in CI.
-      PUBLIC_APP_URL: http://localhost:5173
-      # Required by the app build (src/env.ts).
-      VITE_SITE_URL: http://localhost:4321
 
     steps:
       - uses: actions/checkout@v7
-
-      # Astro 7 requires Node >= 22.12; its CLI runs on Node even when started through Bun.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -85,10 +104,11 @@ jobs:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
 
+      # Photo processing tests exercise the real libvips command-line tools.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-tools
+
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
+      - run: bun run --filter @ambar/api typecheck
       - run: bun run lint:openapi
-      - run: bun run build
-      - run: bun run --filter @ambar/core test
+      - run: bun run --filter @ambar/api build
       - run: bun run test:api
