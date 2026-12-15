@@ -121,7 +121,7 @@ func run(ctx context.Context, getenv func(string) string) error {
 		providers:      providers,
 		appURL:         strings.TrimSuffix(appURL, "/"),
 		allowedOrigins: splitList(env["ALLOWED_ORIGINS"]),
-		// Only "true" when the API is reachable solely through our reverse proxy (see realIP).
+		// Only "true" when the Cloudflare Tunnel is the only way in (see realIP).
 		trustProxy:   getenv("TRUST_PROXY") == "true",
 		secureCookie: production,
 	})
