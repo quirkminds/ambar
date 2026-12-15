@@ -1267,8 +1267,8 @@ components:
         contentType:
           type: string
           description: |
-            Kept: `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`, `video/mp4`,
-            `video/quicktime`, `video/webm`, `application/pdf`. Anything else is rejected with `unsupported-type`.
+            Kept: `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`. Anything else, clips and
+            PDFs included until their processing exists, is rejected with `unsupported-type`.
           examples: [image/jpeg]
         sha256:
           type: string
