@@ -13,7 +13,7 @@ The API logs with `log/slog` to stdout: text in development, JSON with `LOG_FORM
 | `http.route` | `/v1/auth/email/verify` | The route pattern, never the raw path or query, so IDs and tokens stay out of the logs |
 | `http.response.status_code` | `200` | |
 | `duration_ms` | `12` | Server time in milliseconds |
-| `client.address` | `203.0.113.7` | From `X-Real-IP` only when `TRUST_PROXY=true` |
+| `client.address` | `203.0.113.7` | From `CF-Connecting-IP` only when `TRUST_PROXY=true` |
 
 ## Domain events
 

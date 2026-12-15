@@ -77,12 +77,14 @@ func requestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
 	}
 }
 
-// realIP takes the client IP from X-Real-IP, which our reverse proxy must set (overwriting whatever the
-// client sent). Only mounted with TRUST_PROXY=true. Not chi's RealIP: it also trusts True-Client-IP and
-// the leftmost X-Forwarded-For entry, both client-controlled, which would let anyone dodge the rate limit.
+// realIP takes the client IP from CF-Connecting-IP, which Cloudflare's edge sets (overwriting whatever the
+// client sent) and cloudflared passes on. Only mounted with TRUST_PROXY=true, when the Cloudflare Tunnel is
+// the only way in: the API listens on 127.0.0.1 and the VPS opens no port. Not chi's RealIP: it also trusts
+// True-Client-IP and the leftmost X-Forwarded-For entry, both client-controlled, which would let anyone
+// dodge the rate limit.
 func realIP(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if ip, err := netip.ParseAddr(r.Header.Get("X-Real-IP")); err == nil {
+		if ip, err := netip.ParseAddr(r.Header.Get("CF-Connecting-IP")); err == nil {
 			r.RemoteAddr = ip.String()
 		}
 

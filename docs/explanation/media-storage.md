@@ -177,7 +177,7 @@ The Cloudflare account itself is the one access that can't be replaced by rotati
 When edge verification or global latency is worth it, `media.ambar.page` moves from the VPS to a Worker with an R2 binding. Clients don't change, because the API keeps generating the URLs:
 - the Worker verifies the same signed string and `kid`, so URLs issued before the switch keep working;
 - it reproduces the same headers, checked by the same tests;
-- the key then also lives in Cloudflare, or the API moves to Ed25519 under a new `kid` and the Worker holds only the public key;
+- the key then also lives in Cloudflare, or the API signs with ML-DSA-65 under a new `kid` and the Worker holds only the public key, if the Workers runtime can verify ML-DSA by then. Curve signatures such as Ed25519 are ruled out ([decision 0007](../decisions/0007-post-quantum-cryptography.md));
 - the first views after the switch are cache misses, not errors.
 
 Files stay at the same keys in R2, and permissions stay in Postgres. Nothing a user keeps depends on where previews are served from.

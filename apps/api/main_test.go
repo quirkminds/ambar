@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -84,7 +85,7 @@ func TestRequestLogUsesRoutePatternNotRawPath(t *testing.T) {
 
 func TestRateLimitPerClientAndProxyTrust(t *testing.T) {
 	var logs bytes.Buffer
-	spoofed := map[string]string{"X-Real-IP": "203.0.113.9", "X-Forwarded-For": "203.0.113.9"}
+	spoofed := map[string]string{"CF-Connecting-IP": "203.0.113.9", "X-Real-IP": "203.0.113.9", "X-Forwarded-For": "203.0.113.9"}
 
 	// Without TRUST_PROXY, IP headers are ignored: rotating them doesn't reset the limit.
 	direct := newTestAPI(&logs, fakeDB{}, nil, false)
@@ -98,10 +99,20 @@ func TestRateLimitPerClientAndProxyTrust(t *testing.T) {
 		t.Fatalf("121st request: got %d, want 429", last)
 	}
 
-	// Behind the proxy, each X-Real-IP is its own client.
-	proxied := newTestAPI(&logs, fakeDB{}, nil, true)
-	if code := request(proxied, "GET", "/healthz", "127.0.0.1:1", map[string]string{"X-Real-IP": "203.0.113.10"}, "").Code; code != http.StatusOK {
-		t.Fatalf("proxied client: got %d", code)
+	// Behind the tunnel every request comes from 127.0.0.1: each CF-Connecting-IP is its own client, and
+	// the other IP headers still change nothing.
+	tunneled := newTestAPI(&logs, fakeDB{}, nil, true)
+	for i := range 121 {
+		headers := map[string]string{"CF-Connecting-IP": "203.0.113.10", "X-Real-IP": fmt.Sprintf("192.0.2.%d", i), "X-Forwarded-For": fmt.Sprintf("192.0.2.%d", i)}
+		last = request(tunneled, "GET", "/healthz", "127.0.0.1:1", headers, "").Code
+	}
+
+	if last != http.StatusTooManyRequests {
+		t.Fatalf("121st request from one tunneled client: got %d, want 429", last)
+	}
+
+	if code := request(tunneled, "GET", "/healthz", "127.0.0.1:1", map[string]string{"CF-Connecting-IP": "203.0.113.11"}, "").Code; code != http.StatusOK {
+		t.Fatalf("another tunneled client: got %d, want 200", code)
 	}
 }
 

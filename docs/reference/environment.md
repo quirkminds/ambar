@@ -4,7 +4,7 @@ Read by `apps/api/main.go` at startup. There are no built-in addresses, URLs or 
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `ADDR` | yes | Listen address. Behind a reverse proxy keep it on localhost |
+| `ADDR` | yes | Listen address. On the VPS keep it on `127.0.0.1`: the Cloudflare Tunnel is the only way in |
 | `DATABASE_URL` | yes | PostgreSQL DSN. The `compose.yaml` database is `ambar_dev` |
 | `APP_URL` | yes | The app that opens the email link. An `https` URL means production: `AUTH_SECRET`, `RESEND_API_KEY` and `MAIL_FROM` become required and the cookie becomes `__Host-session` |
 | `API_URL` | with a provider | Public base URL of the API, exactly as registered at the providers. Redirect URI: `API_URL/v1/auth/oauth/<provider>/callback` |
@@ -14,7 +14,7 @@ Read by `apps/api/main.go` at startup. There are no built-in addresses, URLs or 
 | `AUTH_SECRET` | production | Keys the code and token hashes; 32+ random characters. Development generates one per run when unset |
 | `RESEND_API_KEY` | production | Email provider. Unset: sign-in emails are printed to the console |
 | `MAIL_FROM` | production | Sender; its domain must be verified in Resend |
-| `TRUST_PROXY` | no | `true` only when the API is reachable solely through our reverse proxy, which sets `X-Real-IP` |
+| `TRUST_PROXY` | no | `true` only when the Cloudflare Tunnel is the only way in; the client IP then comes from `CF-Connecting-IP` |
 | `LOG_FORMAT` | no | `text` (default) or `json` for the log collector on the VPS |
 | `R2_ENDPOINT` | production | The bucket's S3 endpoint for its jurisdiction: `https://<account>.eu.r2.cloudflarestorage.com`. With the three below, all or none; none turns uploads off (development only, they answer `storage-unavailable`) |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | production | The bucket's R2 access key pair (Object Read & Write on that bucket only). See [Set up media storage](../how-to/set-up-media-storage.md) |
