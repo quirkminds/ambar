@@ -14,7 +14,12 @@ Read by `apps/api/main.go` at startup. There are no built-in addresses, URLs or 
 | `AUTH_SECRET` | production | Keys the code and token hashes; 32+ random characters. Development generates one per run when unset |
 | `RESEND_API_KEY` | production | Email provider. Unset: sign-in emails are printed to the console |
 | `MAIL_FROM` | production | Sender; its domain must be verified in Resend |
+| `STRIPE_SECRET_KEY` | with billing | Server key for Customers, Checkout Sessions, Subscriptions and Billing Portal sessions. Live keys require HTTPS |
+| `STRIPE_WEBHOOK_SECRET` | with billing | Signing secret for the CLI listener or the deployed Stripe destination |
+| `STRIPE_PRICE_PLUS_MONTHLY` | with billing | ID of the recurring monthly EUR price for Plus in the same Stripe environment |
 | `TRUST_PROXY` | no | `true` only when the API is reachable solely through our reverse proxy, which sets `X-Real-IP` |
 | `LOG_FORMAT` | no | `text` (default) or `json` for the log collector on the VPS |
 
 Keep this table and `.env.example` in step with `main.go`.
+
+Leave all three Stripe variables empty to disable billing. A partial set stops startup. See [Test Stripe locally](../how-to/test-stripe.md).

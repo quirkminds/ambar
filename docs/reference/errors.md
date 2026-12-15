@@ -21,12 +21,12 @@ Every error response is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) pr
 | `invalid-code` | 400 | The code does not match. Carries `attemptsLeft` |
 | `too-many-attempts` | 400 | The code is dead after too many wrong tries; ask for a new one |
 | `expired-code` | 400 | The code or link token is expired or already used |
-| `bad-request` | 400, 415 | The body is not `application/json` (415) or cannot be decoded (400) |
+| `bad-request` | 400, 415 | The body is not `application/json` (415) or cannot be decoded (400). Invalid Stripe signatures and mode mismatches also return 400 |
 | `provider-unavailable` | 404 | The sign-in provider is unknown or not configured on this server |
 | `unauthorized` | 401 | No valid session cookie or token |
 | `forbidden` | 403 | Browser request from an origin that is not allowed |
 | `rate-limited` | 429 | Too many emails for this address (carries `retryAfterMs`) or too many requests from this client |
-| `network` | 503 | The sign-in email could not be sent. Also sets `Retry-After` |
+| `network` | 503 | Email delivery failed (includes `Retry-After`), or billing is unavailable |
 | `internal` | 500 | Unexpected server error. The log line with the same `requestId` has the cause |
 
 ## Provider sign-in redirects

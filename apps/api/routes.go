@@ -15,6 +15,7 @@ import (
 	"github.com/go-chi/httprate"
 
 	"ambar/api/auth"
+	"ambar/api/billing"
 	"ambar/api/oauth"
 )
 
@@ -25,6 +26,7 @@ type pinger interface {
 
 // api holds what the handlers need. Built once in main.
 type api struct {
+	billing        *billing.Service
 	logger         *slog.Logger
 	db             pinger
 	auth           *auth.Service
@@ -66,9 +68,15 @@ func newRouter(a *api) http.Handler {
 			r.With(rateLimit(60, time.Hour)).Get("/oauth/{provider}/callback", a.handleOAuthCallback)
 		})
 
+		r.Post("/billing/webhook", a.handleStripeEvent)
+
 		// Private: everything that reads or changes an account's data goes in this group, never outside it.
 		r.Group(func(r chi.Router) {
 			r.Use(a.authenticated)
+			r.Get("/billing", a.handleBilling)
+			r.With(rateLimit(20, time.Minute)).Post("/billing/refresh", a.handleRefreshBilling)
+			r.Post("/billing/checkout", a.handleCheckout)
+			r.Post("/billing/portal", a.handlePortal)
 
 			r.Get("/auth/identities", a.handleIdentities)
 			r.Delete("/auth/identities/{provider}", a.handleUnlinkIdentity)

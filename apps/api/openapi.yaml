@@ -35,6 +35,8 @@ tags:
       Asking never reveals whether an account exists; verifying returns `created` so the UI can greet accordingly.
       Browsers receive the session as an httpOnly cookie; native clients ask for the token and send it as a bearer.
       Browsers can also sign in with Google or GitHub (`startProviderSignIn`), onto the same accounts and sessions.
+  - name: billing
+    description: Monthly Plus subscriptions and Stripe notifications.
 paths:
   /healthz:
     get:
@@ -397,11 +399,191 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
+  /v1/billing:
+    get:
+      operationId: getBilling
+      tags: [billing]
+      summary: Read the signed-in account plan
+      description: Read the signed-in account plan. The session determines the account.
+      responses:
+        "200":
+          description: Current account plan.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Billing"
+              example: {plan: seed, enabled: true, subscribed: false, cancelAtPeriodEnd: false}
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/BillingUnavailable"
+  /v1/billing/refresh:
+    post:
+      operationId: refreshBilling
+      tags: [billing]
+      summary: Refresh the signed-in account plan
+      description: Refresh the signed-in account plan. The server checks Stripe for linked accounts at most once per 10 seconds on this route.
+      requestBody:
+        description: Empty object. The authenticated session identifies the account to check.
+        required: true
+        content:
+          application/json:
+            example: {}
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Current plan after a refresh or a recent check.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Billing"
+              example: {plan: seed, enabled: true, subscribed: false, cancelAtPeriodEnd: false}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/BillingUnavailable"
+  /v1/billing/checkout:
+    post:
+      operationId: createCheckout
+      tags: [billing]
+      summary: Start or resume monthly Plus Checkout
+      description: Start or resume monthly Plus Checkout. The session determines the account.
+      requestBody:
+        description: Empty object. The server selects the customer and price.
+        required: true
+        content:
+          application/json:
+            example: {}
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Hosted Checkout or existing subscription portal.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRedirect"
+              example: {url: "https://checkout.stripe.com/c/pay/example"}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/BillingUnavailable"
+  /v1/billing/portal:
+    post:
+      operationId: createPortal
+      tags: [billing]
+      summary: Manage the signed-in account in the Stripe portal
+      description: Manage the signed-in account in the Stripe portal. The session determines the account.
+      requestBody:
+        description: Empty object. The session identifies the portal customer.
+        required: true
+        content:
+          application/json:
+            example: {}
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Customer portal session.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRedirect"
+              example: {url: "https://billing.stripe.com/p/session/example"}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/BillingUnavailable"
+  /v1/billing/webhook:
+    post:
+      operationId: receiveStripeEvent
+      tags: [billing]
+      summary: Synchronize a subscription from a signed Stripe event
+      description: Synchronize a subscription from a signed Stripe event. The raw request must carry a valid Stripe signature.
+      security:
+        - stripeSignature: []
+      requestBody:
+        description: Stripe snapshot event. Subscription and invoice notifications require an event ID.
+        required: true
+        content:
+          application/json:
+            example: {id: evt_example, type: invoice.paid, data: {object: {customer: cus_example}}}
+            schema:
+              type: object
+      responses:
+        "204":
+          description: Event processed or ignored.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/BillingUnavailable"
 security:
   - sessionCookie: []
   - bearerToken: []
 components:
   securitySchemes:
+    stripeSignature:
+      type: apiKey
+      in: header
+      name: Stripe-Signature
+      description: Timestamp and HMAC of the unmodified request body.
     sessionCookie:
       type: apiKey
       in: cookie
@@ -432,6 +614,59 @@ components:
         type: string
         examples: ["ambar-api/Kf3n2m0001"]
   schemas:
+    Billing:
+      description: Local subscription state.
+      examples: [{plan: seed, enabled: true, subscribed: false, cancelAtPeriodEnd: false}]
+      type: object
+      required: [plan, enabled, subscribed, cancelAtPeriodEnd]
+      properties:
+        plan:
+          type: string
+          enum: [seed, plus]
+          examples: [seed]
+        enabled:
+          type: boolean
+          examples: [false]
+        subscribed:
+          type: boolean
+          examples: [false]
+          description: A subscription exists, including one awaiting payment.
+        cancelAtPeriodEnd:
+          type: boolean
+          examples: [false]
+        subscriptionStatus:
+          type: string
+          description: Latest Stripe status for the selected Plus subscription. Absent without a subscription.
+          examples: [active]
+        currentPeriodStart:
+          type: string
+          format: date-time
+          description: Start of the Stripe subscription item period.
+          examples: ["2026-12-15T12:00:00Z"]
+        currentPeriodEnd:
+          type: string
+          format: date-time
+          description: End of the Stripe subscription item period.
+          examples: ["2026-12-15T12:00:00Z"]
+        lastSyncedAt:
+          type: string
+          format: date-time
+          description: Last successful subscription check.
+          examples: ["2026-12-15T12:00:00Z"]
+        accessUntil:
+          type: string
+          format: date-time
+          description: Exclusive end of confirmed Plus access, independent of renewal status.
+          examples: ["2026-12-15T12:00:00Z"]
+    BillingRedirect:
+      description: Short-lived Stripe session link.
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          examples: ["https://billing.stripe.com/p/session/example"]
     Health:
       type: object
       description: Result of the health check.
@@ -642,6 +877,15 @@ components:
           description: With `rate-limited`, milliseconds until the next attempt is allowed.
           examples: [2530000]
   responses:
+    BillingUnavailable:
+      description: Billing is unavailable. Retry later.
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/X-Request-Id"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
     BadRequest:
       description: The body cannot be decoded (`bad-request`), the email is malformed (`invalid-email`), or the code is wrong (`invalid-code`), dead (`too-many-attempts`) or expired (`expired-code`).
       headers:

@@ -18,6 +18,7 @@ import (
 	"github.com/joho/godotenv"
 
 	"ambar/api/auth"
+	"ambar/api/billing"
 	"ambar/api/mail"
 	"ambar/api/migrations"
 	"ambar/api/oauth"
@@ -78,14 +79,23 @@ func run(ctx context.Context, getenv func(string) string) error {
 		return err
 	}
 
+	payments, err := billing.New(db, strings.TrimSuffix(appURL, "/"), getenv("STRIPE_SECRET_KEY"), getenv("STRIPE_WEBHOOK_SECRET"), getenv("STRIPE_PRICE_PLUS_MONTHLY"))
+	if err != nil {
+		return err
+	}
+
 	authService := auth.NewService(db, mailer, secret, appURL)
 
 	go cleanupLoop(ctx, authService)
+	if payments != nil {
+		go payments.Run(ctx)
+	}
 
 	handler := newRouter(&api{
 		logger:         logger,
 		db:             db,
 		auth:           authService,
+		billing:        payments,
 		providers:      providers,
 		appURL:         strings.TrimSuffix(appURL, "/"),
 		allowedOrigins: splitList(env["ALLOWED_ORIGINS"]),
