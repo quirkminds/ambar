@@ -258,10 +258,15 @@
   }
 }
 
+/* Never block clicks while a view transition runs: rapid filter/layout switches must stay immediately interruptible. */
+::view-transition {
+  pointer-events: none;
+}
+
 /* Items moved by moveInPlace (lib/view-transition.ts) glide to their new place, entering ones settle in
    and leaving ones step out quickly; the rest of the page never cross-fades. */
 ::view-transition-group(*.moment) {
-  animation-duration: 380ms;
+  animation-duration: 220ms;
   animation-timing-function: var(--ease-out-soft);
 }
 /* A card that changes size (grid density) scales as one picture instead of cross-fading two, so text never doubles. */
@@ -273,10 +278,10 @@
   animation: none;
 }
 ::view-transition-new(*.moment):only-child {
-  animation: moment-enter 380ms var(--ease-out-soft) both;
+  animation: moment-enter 220ms var(--ease-out-soft) both;
 }
 ::view-transition-old(*.moment):only-child {
-  animation: moment-leave 160ms ease-out both;
+  animation: moment-leave 110ms ease-out both;
 }
 @keyframes moment-enter {
   from {
@@ -292,7 +297,7 @@
 }
 /* Grid ↔ list (swapInPlace): the old view steps out quickly, the new one settles in from slightly below. */
 ::view-transition-group(moments-view) {
-  animation-duration: 320ms;
+  animation-duration: 200ms;
   animation-timing-function: var(--ease-out-soft);
 }
 /* Both views at their real size, pinned to the top: a tall grid is clipped as the area changes height, never rescaled. */
@@ -303,10 +308,10 @@
   object-position: top;
 }
 ::view-transition-old(moments-view) {
-  animation: view-leave 140ms ease-out both;
+  animation: view-leave 100ms ease-out both;
 }
 ::view-transition-new(moments-view) {
-  animation: view-enter 320ms var(--ease-out-soft) both;
+  animation: view-enter 200ms var(--ease-out-soft) both;
 }
 @keyframes view-leave {
   to {

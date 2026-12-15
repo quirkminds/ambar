@@ -12,8 +12,12 @@ import { wait } from "./wait.ts";
 
 const ITEMS = "[data-moment-id]:not([hidden])";
 
-/** Longest an arriving image may hold the change back; past it the change shows as it is. */
-const IMAGE_BUDGET_MS = 200;
+/** Longest an arriving image may hold the change back; kept tiny so rapid clicks feel immediate. */
+const IMAGE_BUDGET_MS = 40;
+
+let activeTransition: ViewTransition | null = null;
+
+let activeGeneration = 0;
 
 function reducedMotion() {
   try {
@@ -47,6 +51,14 @@ function run(container: HTMLElement | null, update: () => void, name: (area: HTM
     return Promise.resolve();
   }
 
+  if (activeTransition !== null) {
+    activeTransition.skipTransition();
+    activeTransition = null;
+  }
+
+  const generation = ++activeGeneration;
+
+  unname(container);
   name(container);
 
   const transition = document.startViewTransition(async () => {
@@ -60,8 +72,18 @@ function run(container: HTMLElement | null, update: () => void, name: (area: HTM
     }
   });
 
-  // A skipped transition (tab hidden, another one started) rejects `finished`; the names go either way.
-  const clear = () => unname(container);
+  activeTransition = transition;
+
+  // A skipped transition (tab hidden, another one started) rejects `finished`; only the latest clears names.
+  const clear = () => {
+    if (activeTransition === transition) {
+      activeTransition = null;
+    }
+
+    if (activeGeneration === generation) {
+      unname(container);
+    }
+  };
 
   transition.finished.then(clear, clear);
 
