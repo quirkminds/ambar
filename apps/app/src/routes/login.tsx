@@ -43,11 +43,13 @@ export function LoginRoute() {
     }
 
     if (AUTH_RETURN_PARAMS.some((param) => params.has(param))) {
+      const next = new URLSearchParams(params);
+
       for (const param of AUTH_RETURN_PARAMS) {
-        params.delete(param);
+        next.delete(param);
       }
 
-      setParams(params, { replace: true });
+      setParams(next, { replace: true });
     }
   }, [authReturn, destination, navigate, params, refresh, session, setParams, signedInByProvider, upgrade]);
 

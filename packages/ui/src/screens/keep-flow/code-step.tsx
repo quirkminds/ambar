@@ -33,6 +33,7 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [notice, setNotice] = useState("");
   const [block, setBlock] = useState<Block>(null);
   // Bumped when a new code replaces a dead one: the input remounts and takes focus (autoFocus) again.
@@ -69,6 +70,11 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
   }
 
   async function resend() {
+    if (resending) {
+      return;
+    }
+
+    setResending(true);
     setNotice("");
     setError("");
 
@@ -90,6 +96,8 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
       }
 
       setError(cause instanceof AuthError ? cause.message : "We couldn't send a new code. Try again in a moment.");
+    } finally {
+      setResending(false);
     }
   }
 
@@ -112,7 +120,7 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
           disabled={dead}
           describedBy={message === "" ? undefined : errorId}
         />
-        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium text-destructive-text">
+        <p id={errorId} aria-live="polite" className="min-h-5 text-sm font-medium wrap-anywhere text-destructive-text">
           {busy ? "" : message}
         </p>
         <p aria-live="polite" className="sr-only">
@@ -125,7 +133,7 @@ export function CodeStep({ request, onVerify, onResend, onChangeEmail }: CodeSte
             {mailApp.label}
           </a>
         )}
-        <Button ref={resendButton} tone={dead ? "ink" : "cloud"} onClick={resend} disabled={waitLeft > 0}>
+        <Button ref={resendButton} tone={dead ? "ink" : "cloud"} loading={resending} onClick={resend} disabled={waitLeft > 0 || resending}>
           {waitLeft > 0 ? `New code in ${formatWait(waitLeft)}` : dead ? "Get a new code" : "Resend code"}
         </Button>
       </div>

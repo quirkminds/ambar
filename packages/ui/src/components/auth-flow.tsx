@@ -10,7 +10,7 @@
 // moment then develops on the card of the keep flow.
 import type { AuthReturn, SignedIn } from "@ambar/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Fragment, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 import { DEVELOP_FROM, DEVELOP_FROM_DARK, DEVELOP_TO, EASE } from "../lib/motion.ts";
 import { isDarkDocument } from "../lib/theme.ts";
@@ -77,10 +77,19 @@ export function AuthFlow({ initialMode = "sign-up", apiUrl, authReturn, returnTo
   const [skipped, setSkipped] = useState(false);
   const [switching, setSwitching] = useState(false);
   const content = useRef<HTMLDivElement>(null);
+  const mounted = useRef(true);
   const reduceMotion = useReducedMotion() === true;
   // Signed in: the iris closes onto the logo of the flow, then the caller hands off to the app.
   const { logoRef, close, iris } = useIrisExit(onExit);
   const dropping = mode === "sign-up" && file === null && !skipped && authReturn === undefined;
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function switchMode() {
     const next: AuthMode = mode === "sign-in" ? "sign-up" : "sign-in";
@@ -88,6 +97,10 @@ export function AuthFlow({ initialMode = "sign-up", apiUrl, authReturn, returnTo
     if (!reduceMotion) {
       setSwitching(true);
       await wait(SHUTTER_OPEN_MS);
+
+      if (!mounted.current) {
+        return;
+      }
     }
 
     setMode(next);
@@ -95,6 +108,11 @@ export function AuthFlow({ initialMode = "sign-up", apiUrl, authReturn, returnTo
 
     if (!reduceMotion) {
       await wait(SWITCH_HOLD_MS);
+
+      if (!mounted.current) {
+        return;
+      }
+
       setSwitching(false);
     }
 

@@ -23,7 +23,7 @@ type FlowSplitProps = {
 
 export function FlowSplit({ showcase, backdrop, mediaSide = "left", switching = false, children, className }: FlowSplitProps) {
   return (
-    <div className={cn("relative grid rounded-[inherit] md:min-h-[min(40rem,calc(100dvh-2rem))] md:grid-cols-2", className)}>
+    <div className={cn("relative grid overflow-hidden rounded-[inherit] md:min-h-[min(40rem,calc(100dvh-2rem))] md:grid-cols-2", className)}>
       {/* The flow first in DOM order, so reading and focus follow it before the decorative media. */}
       <div
         className={cn(
