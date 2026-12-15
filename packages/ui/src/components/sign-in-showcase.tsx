@@ -13,7 +13,6 @@ import frame10 from "../assets/sign-in-sequence/frame-10.webp?url";
 import frame11 from "../assets/sign-in-sequence/frame-11.webp?url";
 import frame12 from "../assets/sign-in-sequence/frame-12.webp?url";
 import { SIGN_IN_DITHER } from "../lib/sign-in-dither.ts";
-import { cn } from "../lib/utils.ts";
 
 const FRAMES = [frame01, frame02, frame03, frame04, frame05, frame06, frame07, frame08, frame09, frame10, frame11, frame12];
 
@@ -22,6 +21,33 @@ const FRAME_MS = 1000 / SIGN_IN_DITHER.fps;
 const PLAY_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 
 const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+
+let decodedFrames: Promise<HTMLImageElement[] | null> | null = null;
+
+function loadFrame(src: string): Promise<HTMLImageElement> {
+  const image = new Image();
+
+  image.decoding = "async";
+  image.src = src;
+
+  return image.decode().then(() => image);
+}
+
+/** Decode all 12 frames once and reuse them across dialog opens and mode switches. */
+function loadSequence(): Promise<HTMLImageElement[] | null> {
+  if (decodedFrames !== null) {
+    return decodedFrames;
+  }
+
+  decodedFrames = Promise.all(FRAMES.map(loadFrame)).catch(() => {
+    // Allow a future mount to retry if the network was offline.
+    decodedFrames = null;
+
+    return null;
+  });
+
+  return decodedFrames;
+}
 
 function canAnimate() {
   try {
@@ -51,45 +77,104 @@ function subscribePlayback(callback: () => void) {
 
 /**
  * Prepared images only: the sign-in surfaces never load Paper's shader or require a GPU context.
- * Every frame is an <img> stacked over the first, requested and decoded once; a CSS loop steps their
- * opacity, so playing costs no request, no React render and no main-thread work per frame. Hidden tabs
- * stop it (the browser), offscreen pauses it, and it starts only once the whole sequence has decoded.
+ * All 12 frames decode once and paint onto a single opaque 2D canvas driven by one 4 fps clock,
+ * avoiding multi-layer CSS animation drift, compositor eviction after idle, and excess VRAM.
+ * Hidden tabs and offscreen panes pause the timer cleanly; phones and reduced motion keep frame 0.
  */
 export function SignInShowcase() {
   const container = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
   const allowed = useSyncExternalStore(subscribePlayback, canAnimate, () => false);
 
   useEffect(() => {
     const element = container.current;
+    const canvas = canvasRef.current;
 
-    if (!allowed || element === null) {
+    if (!allowed || element === null || canvas === null) {
+      return;
+    }
+
+    const context = canvas.getContext("2d", { alpha: false });
+
+    if (context === null) {
       return;
     }
 
     let active = true;
-    let loaded = false;
     let visible = true;
+    let frameIndex = 0;
+    let frames: HTMLImageElement[] | null = null;
+    let timer: ReturnType<typeof setInterval> | undefined;
 
-    const sync = () => setPlaying(active && loaded && visible);
+    const draw = () => {
+      const image = frames?.[frameIndex];
 
-    const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      sync();
-    }) : null;
+      if (image === undefined || image.naturalWidth === 0) {
+        return;
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    };
+
+    const stop = () => {
+      if (timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const sync = () => {
+      if (!active || frames === null || !visible || document.hidden) {
+        stop();
+
+        return;
+      }
+
+      draw();
+
+      if (timer === undefined) {
+        timer = setInterval(() => {
+          if (frames === null || !visible || document.hidden) {
+            stop();
+
+            return;
+          }
+
+          frameIndex = (frameIndex + 1) % frames.length;
+          draw();
+        }, FRAME_MS);
+      }
+    };
+
+    const observer =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry?.isIntersecting ?? false;
+            sync();
+          })
+        : null;
 
     observer?.observe(element);
+    document.addEventListener("visibilitychange", sync);
 
-    // decode() waits for the load too; never animate an incomplete sequence (a failed frame keeps the first photo).
-    void Promise.all([...element.querySelectorAll<HTMLImageElement>("img[data-frame]")].map((image) => image.decode())).then(() => {
-      loaded = true;
+    void loadSequence().then((loaded) => {
+      if (!active || loaded === null) {
+        return;
+      }
+
+      frames = loaded;
+      draw();
+      setReady(true);
       sync();
-    }, () => {});
+    });
 
     return () => {
       active = false;
+      stop();
       observer?.disconnect();
-      setPlaying(false);
+      document.removeEventListener("visibilitychange", sync);
+      setReady(false);
     };
   }, [allowed]);
 
@@ -97,27 +182,18 @@ export function SignInShowcase() {
     <div ref={container} className="absolute inset-0">
       <picture>
         <source media="(min-width: 768px)" srcSet={FRAMES[0]} />
-        <img src={EMPTY_IMAGE} alt="" aria-hidden width={600} height={800} decoding="sync" className="absolute inset-0 size-full object-cover" />
+        <img src={EMPTY_IMAGE} alt="" aria-hidden width={SIGN_IN_DITHER.width} height={SIGN_IN_DITHER.height} decoding="sync" className="absolute inset-0 size-full object-cover" />
       </picture>
-      {/* Frames 2–12 over the first: md and up with motion only, so phones and reduced motion never download them. */}
-      {allowed &&
-        FRAMES.slice(1).map((src, index) => (
-          <img
-            key={src}
-            data-frame
-            src={src}
-            alt=""
-            aria-hidden
-            width={600}
-            height={800}
-            className={cn(
-              "absolute inset-0 size-full animate-sequence-frame object-cover opacity-0",
-              playing ? "[animation-play-state:running]" : "[animation-play-state:paused]",
-            )}
-            // The loop's timing comes from the saved fps: frame n shows during its own slot of each loop.
-            style={{ animationDuration: `${FRAMES.length * FRAME_MS}ms`, animationDelay: `${(index + 1) * FRAME_MS}ms` }}
-          />
-        ))}
+      {allowed && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          width={SIGN_IN_DITHER.width}
+          height={SIGN_IN_DITHER.height}
+          hidden={!ready}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
     </div>
   );
 }
