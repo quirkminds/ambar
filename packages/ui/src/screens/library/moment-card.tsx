@@ -38,20 +38,24 @@ export function MomentCard({ moment, onOpen, size = "default", className }: Mome
       ref={card}
       data-slot="moment-card"
       data-kind={moment.kind}
-      className={cn("relative min-w-0 rounded-2xl border border-border/60 bg-card p-1 shadow-[0_1px_2px_rgb(20_20_20/0.03)] dark:border-border/80 dark:shadow-[0_1px_3px_rgb(0_0_0/0.35)]", className)}
+      className={cn(
+        // A translucent frame around the preview, which sits in it like a print in a mount.
+        "relative min-w-0 rounded-[1.25rem] bg-foreground/[0.035] p-1.5 ring-1 ring-foreground/[0.06] ring-inset shadow-[inset_0_1px_0_rgb(255_255_255/0.6)] dark:bg-foreground/[0.05] dark:ring-foreground/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
+        className,
+      )}
     >
       <button
         type="button"
         onClick={() => onOpen(moment)}
         aria-label={`Open ${label}, ${kindLabel}`}
-        className="block w-full cursor-pointer overflow-hidden rounded-xl bg-muted/35 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-ring"
+        className="block w-full cursor-pointer overflow-hidden rounded-[0.875rem] bg-card shadow-[0_1px_2px_rgb(20_20_20/0.06),0_4px_12px_rgb(20_20_20/0.05)] ring-1 ring-foreground/[0.07] outline-hidden focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-ring dark:shadow-[0_1px_3px_rgb(0_0_0/0.4)] dark:ring-foreground/10"
       >
         <Preview key={momentImage(moment)} moment={moment} />
       </button>
       <div className="absolute -top-2 -left-2 z-10">
         <MomentKeeperAvatar keeper={moment.keptBy ?? keeper} />
       </div>
-      <div className="flex min-w-0 items-center gap-1.5 px-1.5 py-2">
+      <div className="flex min-w-0 items-center gap-1.5 px-1.5 pt-2 pb-0.5">
         <div className="min-w-0 flex-1">
           <button
             type="button"
