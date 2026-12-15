@@ -11,7 +11,6 @@ import (
 	"errors"
 	"io"
 	"math"
-	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -40,11 +39,6 @@ const (
 	keepFinished  = 24 * time.Hour
 	maxNameLength = 255
 )
-
-// contentTypes Ambar keeps today: photos, the ones processing can turn into moments. Clips and PDFs come
-// with their processing: accepting them before would hold their bytes with nothing to release them.
-// Never SVG or HTML, which could run as a page.
-var contentTypes = []string{"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
 
 var (
 	// ErrInvalid: the request is malformed (a client bug, not a file Ambar refuses).
@@ -79,7 +73,7 @@ const (
 	QuotaExceeded   = "quota-exceeded"
 	// Mismatch: what arrived isn't what was declared (size, type, checksum).
 	Mismatch = "upload-mismatch"
-	// Unreadable: the bytes aren't a photo processing can read (corrupt, truncated, a bomb).
+	// Unreadable: the bytes aren't a file processing can read (corrupt, truncated, a bomb).
 	Unreadable = "unreadable-file"
 	// Revoked: whoever sent it can no longer add to the vault.
 	Revoked = "access-revoked"
@@ -191,7 +185,7 @@ func (s *Service) Create(ctx context.Context, userID, vaultID string, files []Fi
 			var err error
 
 			switch {
-			case !slices.Contains(contentTypes, f.ContentType):
+			case processors[f.ContentType] == nil:
 				results[i] = Result{Refused: UnsupportedType}
 			case f.Size > MaxFileBytes:
 				results[i] = Result{Refused: FileTooLarge, MaxBytes: MaxFileBytes}

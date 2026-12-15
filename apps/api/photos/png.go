@@ -42,8 +42,9 @@ func stripPNG(in io.Reader, out io.Writer) error {
 
 			continue
 		case "eXIf":
-			data := make([]byte, size)
-			if _, err := io.ReadFull(r, data); err != nil {
+			// Read what is there instead of allocating what the header claims: a 16-byte file can claim 2 GB.
+			data, err := io.ReadAll(io.LimitReader(r, int64(size)))
+			if err != nil || len(data) != int(size) {
 				return ErrUnreadable
 			}
 

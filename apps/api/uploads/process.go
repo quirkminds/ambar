@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -13,7 +14,6 @@ import (
 	"time"
 
 	"ambar/api/moments"
-	"ambar/api/photos"
 	"ambar/api/storage"
 )
 
@@ -89,7 +89,7 @@ func (s *Service) ProcessNext(ctx context.Context) (worked bool, err error) {
 
 	log.InfoContext(ctx, "upload processing", "event", "upload.processing")
 
-	momentID, duplicate, err := s.process(ctx, upload)
+	momentID, duplicate, err := s.processSafely(ctx, upload)
 
 	var final errFinal
 
@@ -128,8 +128,21 @@ func (s *Service) discard(ctx context.Context, upload Upload, code string, writt
 	return err
 }
 
-// process turns one claimed upload into a moment. A returned errFinal has already been recorded as the
-// upload's failure; any other error leaves it to be retried.
+// processSafely is process, with a panic (a parser bug a file found) turned into an error. Workers aren't
+// requests, so nothing else would catch it and one file would take the whole API down. The upload is
+// retried like after any error, then given up as internal.
+func (s *Service) processSafely(ctx context.Context, upload Upload) (momentID string, duplicate bool, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("uploads: processing panicked: %v", r)
+		}
+	}()
+
+	return s.process(ctx, upload)
+}
+
+// process turns one claimed upload into a moment, with the processor for its content type. A returned
+// errFinal has already been recorded as the upload's failure; any other error leaves it to be retried.
 func (s *Service) process(ctx context.Context, upload Upload) (momentID string, duplicate bool, err error) {
 	dir, err := os.MkdirTemp("", "ambar-upload-")
 	if err != nil {
@@ -145,9 +158,15 @@ func (s *Service) process(ctx context.Context, upload Upload) (momentID string, 
 		return "", false, errFinal{code}
 	}
 
+	p, ok := processors[upload.ContentType]
+	if !ok {
+		// Accepted for a type Ambar no longer keeps: nothing here can read it.
+		return final(Unreadable, nil)
+	}
+
 	in := filepath.Join(dir, "incoming")
 
-	switch err := s.download(ctx, upload, in); {
+	switch err := s.download(ctx, upload, p, in); {
 	case errors.Is(err, errMismatch):
 		return final(Mismatch, nil)
 	case errors.Is(err, storage.ErrNotFound):
@@ -157,8 +176,8 @@ func (s *Service) process(ctx context.Context, upload Upload) (momentID string, 
 		return "", false, err
 	}
 
-	width, height, err := photos.Bounds(in, upload.ContentType)
-	if errors.Is(err, photos.ErrUnreadable) {
+	width, height, err := p.inspect(in, upload.ContentType)
+	if errors.Is(err, errUnreadable) {
 		return final(Unreadable, nil)
 	} else if err != nil {
 		return "", false, err
@@ -172,15 +191,8 @@ func (s *Service) process(ctx context.Context, upload Upload) (momentID string, 
 		return s.keep(ctx, upload, moments.Moment{ID: existing}, nil, nil)
 	}
 
-	clean := filepath.Join(dir, "original")
-	if err := photos.Strip(in, clean, upload.ContentType); errors.Is(err, photos.ErrUnreadable) {
-		return final(Unreadable, nil)
-	} else if err != nil {
-		return "", false, err
-	}
-
-	variants, err := photos.Thumbnails(ctx, clean, upload.ContentType, dir)
-	if errors.Is(err, photos.ErrUnreadable) {
+	made, err := p.prepare(ctx, in, upload.ContentType, dir, width, height)
+	if errors.Is(err, errUnreadable) {
 		return final(Unreadable, nil)
 	} else if err != nil {
 		return "", false, err
@@ -191,28 +203,21 @@ func (s *Service) process(ctx context.Context, upload Upload) (momentID string, 
 		return "", false, err
 	}
 
-	info, err := os.Stat(clean)
-	if err != nil {
-		return "", false, err
-	}
+	files := make([]moments.File, len(made.Files))
 
-	// The copies are already turned the right way up; when that turned the photo, so do its dimensions.
-	if large := variants[len(variants)-1]; (large.Width > large.Height) != (width > height) && width != height {
-		width, height = height, width
-	}
+	for i, f := range made.Files {
+		info, err := os.Stat(f.Path)
+		if err != nil {
+			return "", false, err
+		}
 
-	files := []moments.File{{Variant: "original", Key: moments.Key(upload.VaultID, id, "original"), ContentType: upload.ContentType, Size: info.Size(), Width: width, Height: height}}
-	paths := []string{clean}
-
-	for _, v := range variants {
-		files = append(files, moments.File{Variant: v.Name, Key: moments.Key(upload.VaultID, id, v.Name), ContentType: photos.WebP, Size: v.Size, Width: v.Width, Height: v.Height})
-		paths = append(paths, v.Path)
+		files[i] = moments.File{Variant: f.Variant, Key: moments.Key(upload.VaultID, id, f.Variant), ContentType: f.ContentType, Size: info.Size(), Width: f.Width, Height: f.Height}
 	}
 
 	var written []string
 
 	for i, f := range files {
-		if err := s.storage.Put(ctx, f.Key, f.ContentType, paths[i]); err != nil {
+		if err := s.storage.Put(ctx, f.Key, f.ContentType, made.Files[i].Path); err != nil {
 			s.deleteAll(ctx, written)
 
 			return "", false, err
@@ -222,8 +227,8 @@ func (s *Service) process(ctx context.Context, upload Upload) (momentID string, 
 	}
 
 	moment := moments.Moment{
-		ID: id, VaultID: upload.VaultID, CreatedBy: upload.UserID, Kind: "photo", Name: upload.Name,
-		ContentType: upload.ContentType, SHA256: upload.SHA256, CapturedAt: upload.CapturedAt, Width: width, Height: height,
+		ID: id, VaultID: upload.VaultID, CreatedBy: upload.UserID, Kind: p.kind(), Name: upload.Name,
+		ContentType: upload.ContentType, SHA256: upload.SHA256, CapturedAt: upload.CapturedAt, Width: made.Width, Height: made.Height,
 	}
 
 	return s.keep(ctx, upload, moment, files, written)
@@ -265,8 +270,8 @@ func (s *Service) deleteAll(ctx context.Context, keys []string) {
 // errMismatch: the stored bytes aren't the ones declared (size, fingerprint or type).
 var errMismatch = errors.New("uploads: stored file doesn't match")
 
-// download copies the upload's file to path, checking its size, fingerprint and real type on the way.
-func (s *Service) download(ctx context.Context, upload Upload, path string) error {
+// download copies the upload's file to path, checking its size, fingerprint and, with p, its real type.
+func (s *Service) download(ctx context.Context, upload Upload, p processor, path string) error {
 	body, err := s.storage.Get(ctx, Key(upload.ID), upload.Size)
 	if err != nil {
 		return err
@@ -295,7 +300,7 @@ func (s *Service) download(ctx context.Context, upload Upload, path string) erro
 		return err
 	}
 
-	if !photos.SameType(upload.ContentType, photos.Sniff(head)) {
+	if !p.matches(upload.ContentType, head) {
 		return errMismatch
 	}
 

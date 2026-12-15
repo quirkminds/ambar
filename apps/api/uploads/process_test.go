@@ -643,6 +643,43 @@ func TestTransientFailuresGiveUp(t *testing.T) {
 	}
 }
 
+// panicky is a processor with a parser bug: every file it inspects makes it panic.
+type panicky struct{ photo }
+
+func (panicky) inspect(string, string) (int, int, error) { panic("index out of range") }
+
+// A processor that panics on a file doesn't take the API down: the upload is retried like after any other
+// error, then given up as internal, and the worker goes on.
+func TestAPanicFailsTheUploadNotTheAPI(t *testing.T) {
+	ctx := context.Background()
+	s, bucket, db, user := processing(t)
+
+	saved := processors[photos.JPEG]
+	processors[photos.JPEG] = panicky{}
+	t.Cleanup(func() { processors[photos.JPEG] = saved })
+
+	data := testPhoto(t, "panic")
+	upload := sendFile(t, s, bucket, user, "", fileOf("a.jpg", photos.JPEG, data), data)
+
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		// Until the last attempt the panic comes back as an error; the last one gives the upload up.
+		if worked, err := s.ProcessNext(ctx); !worked || (attempt < maxAttempts) != (err != nil) {
+			t.Fatalf("attempt %d: worked %v, err %v", attempt, worked, err)
+		}
+
+		expireLease(t, db, upload.ID)
+	}
+
+	got, _ := s.Get(ctx, user, upload.ID)
+	if got.Status != Failed || got.FailureCode != Internal {
+		t.Fatalf("%+v", got)
+	}
+
+	if q := quotaOf(t, s, user); q.Reserved != 0 {
+		t.Fatalf("still reserved: %+v", q)
+	}
+}
+
 // Storage recovering in time: the retry keeps the photo.
 func TestATransientFailureRecovers(t *testing.T) {
 	ctx := context.Background()

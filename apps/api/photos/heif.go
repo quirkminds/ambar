@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -117,9 +118,19 @@ func stripHEIF(path string) error {
 		return nil
 	}
 
-	locations, err := itemLocations(f, children)
+	locations, err := itemLocations(f, children, targets)
 	if err != nil {
 		return err
+	}
+
+	// Item bytes are written over in place, so they must sit inside the picture data (mdat), never over
+	// the boxes that describe the file.
+	var mdats []box
+
+	for _, b := range top {
+		if b.kind == "mdat" {
+			mdats = append(mdats, b)
+		}
 	}
 
 	for id, kind := range targets {
@@ -130,11 +141,14 @@ func stripHEIF(path string) error {
 
 		var total int64
 		for _, e := range extents {
-			if e.offset < 0 || e.length < 0 || e.offset+e.length > info.Size() {
+			if !insideAny(e, mdats) {
 				return ErrUnreadable
 			}
 
 			total += e.length
+			if total > info.Size() {
+				return ErrUnreadable // extents overlap: not a layout to guess at
+			}
 		}
 
 		replacement := emptyItem(kind, total)
@@ -230,8 +244,9 @@ func metadataItems(r io.ReaderAt, children []box) (map[uint32]string, error) {
 	return items, nil
 }
 
-// itemLocations parses iloc: where each item's bytes are in the file.
-func itemLocations(r io.ReaderAt, children []box) (map[uint32][]extent, error) {
+// itemLocations parses iloc: where the bytes of the wanted items are in the file. Every extent read
+// consumes bytes, so a small iloc can't ask for more work than its own length.
+func itemLocations(r io.ReaderAt, children []box, wanted map[uint32]string) (map[uint32][]extent, error) {
 	iloc, ok := find(children, "iloc")
 	if !ok {
 		return nil, ErrUnreadable
@@ -252,6 +267,17 @@ func itemLocations(r io.ReaderAt, children []box) (map[uint32][]extent, error) {
 
 	if version == 1 || version == 2 {
 		indexSize = int(sizes & 0xf)
+	}
+
+	// The spec allows 0, 4 or 8 bytes. A length of 0 bytes means "all of it", which can't be emptied.
+	for _, n := range []int{offsetSize, baseSize, indexSize} {
+		if n != 0 && n != 4 && n != 8 {
+			return nil, ErrUnreadable
+		}
+	}
+
+	if lengthSize != 4 && lengthSize != 8 {
+		return nil, ErrUnreadable
 	}
 
 	count := p.u(2)
@@ -284,12 +310,22 @@ func itemLocations(r io.ReaderAt, children []box) (map[uint32][]extent, error) {
 			}
 
 			offset, length := p.u(offsetSize), p.u(lengthSize)
-
-			// Only file offsets (method 0) are rewritten here; items stored elsewhere are left to the
-			// caller to refuse if they are metadata.
-			if method == 0 {
-				locations[uint32(id)] = append(locations[uint32(id)], extent{int64(base + offset), int64(length)})
+			if p.bad {
+				return nil, ErrUnreadable
 			}
+
+			// Only file offsets (method 0) can be written over here; a metadata item stored elsewhere has no
+			// location and is refused by the caller.
+			if _, want := wanted[uint32(id)]; !want || method != 0 {
+				continue
+			}
+
+			at := base + offset
+			if at < base || at > math.MaxInt64 || length == 0 || length > math.MaxInt64 {
+				return nil, ErrUnreadable
+			}
+
+			locations[uint32(id)] = append(locations[uint32(id)], extent{int64(at), int64(length)})
 		}
 
 		if p.bad {
@@ -298,6 +334,17 @@ func itemLocations(r io.ReaderAt, children []box) (map[uint32][]extent, error) {
 	}
 
 	return locations, nil
+}
+
+// insideAny: the extent lies whole inside one of the boxes. Written so that nothing can overflow.
+func insideAny(e extent, list []box) bool {
+	for _, b := range list {
+		if e.offset >= b.offset && e.length <= b.size && e.offset-b.offset <= b.size-e.length {
+			return true
+		}
+	}
+
+	return false
 }
 
 // emptyItem is an Exif or XMP item that says nothing, padded to length bytes.

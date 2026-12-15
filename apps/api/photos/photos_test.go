@@ -18,7 +18,7 @@ import (
 // checks that libvips reads that metadata in the fixture, so a strip that "passes" can't be a fixture that
 // never had any.
 
-func needVips(t *testing.T) {
+func needVips(t testing.TB) {
 	t.Helper()
 
 	if err := CheckTools(context.Background()); err != nil {
@@ -64,7 +64,7 @@ const secretXMP = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http:
 
 // vips runs a libvips tool for the tests themselves: making fixtures and reading results. Unlike run, it
 // allows libvips' own .v format, which VIPS_BLOCK_UNTRUSTED blocks in processing.
-func vips(t *testing.T, args ...string) string {
+func vips(t testing.TB, args ...string) string {
 	t.Helper()
 
 	out, err := exec.Command(args[0], args[1:]...).CombinedOutput()
@@ -76,7 +76,7 @@ func vips(t *testing.T, args ...string) string {
 }
 
 // base is a noisy 640×480 picture in the given format.
-func base(t *testing.T, dir, ext string) string {
+func base(t testing.TB, dir, ext string) string {
 	noise := filepath.Join(dir, "noise.v")
 	if _, err := os.Stat(noise); err != nil {
 		vips(t, "vips", "gaussnoise", noise, "640", "480")
@@ -90,7 +90,7 @@ func base(t *testing.T, dir, ext string) string {
 	return out
 }
 
-func jpegWithSecrets(t *testing.T, dir string) string {
+func jpegWithSecrets(t testing.TB, dir string) string {
 	src, err := os.ReadFile(base(t, dir, ".jpg"))
 	if err != nil {
 		t.Fatal(err)
@@ -128,7 +128,7 @@ func chunk(kind string, data []byte) []byte {
 	return b.Bytes()
 }
 
-func pngWithSecrets(t *testing.T, dir string) string {
+func pngWithSecrets(t testing.TB, dir string) string {
 	src, err := os.ReadFile(base(t, dir, ".png"))
 	if err != nil {
 		t.Fatal(err)
@@ -153,7 +153,7 @@ func pngWithSecrets(t *testing.T, dir string) string {
 	return path
 }
 
-func webpWithSecrets(t *testing.T, dir string) string {
+func webpWithSecrets(t testing.TB, dir string) string {
 	path := base(t, dir, ".webp")
 	src := mustRead(t, path)
 
@@ -204,7 +204,7 @@ func webpWithSecrets(t *testing.T, dir string) string {
 	return path
 }
 
-func heicWithSecrets(t *testing.T, dir string) string {
+func heicWithSecrets(t testing.TB, dir string) string {
 	path := filepath.Join(dir, "secrets.heic")
 
 	// libvips carries the JPEG's EXIF and XMP into the HEIC it writes, as a phone does.
@@ -231,7 +231,7 @@ func pixels(t *testing.T, path string) []byte {
 func TestStripRemovesMetadataAndKeepsThePicture(t *testing.T) {
 	needVips(t)
 
-	for name, make := range map[string]func(*testing.T, string) string{
+	for name, make := range map[string]func(testing.TB, string) string{
 		JPEG: jpegWithSecrets,
 		PNG:  pngWithSecrets,
 		WebP: webpWithSecrets,
@@ -333,7 +333,7 @@ func TestStripRefusesBrokenFiles(t *testing.T) {
 	needVips(t)
 	dir := t.TempDir()
 
-	for name, make := range map[string]func(*testing.T, string) string{JPEG: jpegWithSecrets, PNG: pngWithSecrets, WebP: webpWithSecrets} {
+	for name, make := range map[string]func(testing.TB, string) string{JPEG: jpegWithSecrets, PNG: pngWithSecrets, WebP: webpWithSecrets} {
 		in := make(t, dir)
 		data, _ := os.ReadFile(in)
 
@@ -482,7 +482,7 @@ func metadataBlob(t *testing.T, path, field string) []byte {
 	return blob
 }
 
-func mustRead(t *testing.T, path string) []byte {
+func mustRead(t testing.TB, path string) []byte {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
